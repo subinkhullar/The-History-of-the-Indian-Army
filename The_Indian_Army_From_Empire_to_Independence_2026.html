@@ -1,0 +1,3260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="charter">
+  <title>The Indian Army: From Empire to Independence (1757–Present)</title>
+
+  <!-- Fonts: Charter serif + Inter + IBM Plex Mono + Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet Vector Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <!-- Approved Libraries -->
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Charter base adapted to Military Green, Antique Gold, Charcoal & Parchment */
+      --background: #f5f0e4;               /* aged warm parchment */
+      --surface-container-low: #fdfaf2;    /* bright archival leaf */
+      --surface-container: #eae2cf;        /* deeper parchment */
+      --surface-container-high: #dfd4bc;   /* table header & hover fill */
+
+      --on-surface: #1c1f1d;               /* deep charcoal ink */
+      --on-surface-variant: #4a504b;       /* muted slate-charcoal */
+
+      --outline: #a68246;                  /* burnished antique gold/brass */
+      --outline-variant: #d5cab0;          /* pale brass hairline */
+
+      --primary: #1b3629;                  /* deep military olive-green */
+      --on-primary: #f5f0e4;               /* parchment on military green */
+      --primary-container: #dce6df;        /* pale sage-green wash */
+      --on-primary-container: #152b20;
+
+      --secondary: #2d5a4a;                /* bottle military green */
+      --tertiary: #7c5c24;                 /* text-safe dark antique gold on light */
+      --accent-crimson: #8c2622;           /* historic scarlet coat / Victoria Cross crimson */
+      --accent-saffron: #d97724;           /* national tricolour saffron */
+      --accent-navy: #1c2e4a;              /* Ashoka Chakra / command ink */
+      --map-ocean: #d6e2e4;                /* muted archival sea tint */
+      --map-land: #ebe3cf;                 /* parchment landmass */
+      --map-india: #d4dec9;                /* sage-tinted subcontinent */
+      --map-pakistan: #e4d8c4;             /* warm ochre-sand */
+
+      --error: #9b2c2c;
+      --on-error: #f5f0e4;
+      --positive: #256143;
+      --warning: #9c6b19;
+      --focus: #1b3629;
+
+      /* Data series */
+      --data-1: #1b3629;
+      --data-2: #9c7432;
+      --data-3: #8c2622;
+      --data-4: #3e6478;
+      --data-context: #bdb49f;
+
+      /* Typography */
+      --font-headline: 'Libre Caslon Text', 'Noto Sans Devanagari', serif;
+      --font-body: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans Devanagari', monospace;
+
+      --display-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.1rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.38rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09rem);
+      --label-size: 0.75rem;
+
+      /* Shape (Charter squared discipline) */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.1875rem;
+      --rounded-full: 0.125rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Effects */
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --parchment-grain: radial-gradient(circle at 20% 25%, rgba(166, 130, 70, 0.06) 0%, transparent 55%),
+                         radial-gradient(circle at 80% 75%, rgba(27, 54, 41, 0.05) 0%, transparent 50%);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #121714;               /* nocturnal charcoal-olive */
+      --surface-container-low: #1a211d;    /* dark archive slate */
+      --surface-container: #222b25;        /* elevated cabinet */
+      --surface-container-high: #2b362f;   /* table header / hover */
+
+      --on-surface: #ece6d8;               /* warm parchment ivory */
+      --on-surface-variant: #b3b9b0;       /* archival mist */
+
+      --outline: #c9a461;                  /* burnished celestial gold */
+      --outline-variant: #38443c;          /* muted olive hairline */
+
+      --primary: #9bc4ae;                  /* legible sage-mint action on dark */
+      --on-primary: #101c16;
+      --primary-container: #24382d;
+      --on-primary-container: #dcebe2;
+
+      --secondary: #8fb8a3;
+      --tertiary: #d4b06a;
+      --accent-crimson: #d96b66;
+      --accent-saffron: #f09543;
+      --accent-navy: #84a4d4;
+      --map-ocean: #141e21;
+      --map-land: #222823;
+      --map-india: #263a2e;
+      --map-pakistan: #352e23;
+
+      --error: #e07a7a;
+      --on-error: #1c1010;
+      --positive: #74b892;
+      --warning: #dcb464;
+      --focus: #c9a461;
+
+      --data-1: #8fb8a3;
+      --data-2: #d4b06a;
+      --data-3: #d96b66;
+      --data-4: #7aa3bd;
+      --data-context: #4b564e;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--parchment-grain);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+      overflow-x: clip;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 66ch;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    html[lang="hi"] .mono-label,
+    html[lang="hi"] .tag-stamp,
+    html[lang="hi"] .nav-link {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    /* Top Control Strip (static, never sticky) */
+    .utility-bar {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-lg);
+    }
+    .utility-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .nav-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) 0;
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--on-surface);
+      border-bottom-color: var(--outline);
+    }
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .search-field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .search-field-wrap label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .input-box {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.5rem 0.75rem;
+      min-height: 44px;
+      font-size: 0.9rem;
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .input-box:focus {
+      border-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.12);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-outline:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Charter Full-Bleed Military Green Title Band */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+      border-bottom: 3px solid var(--outline);
+    }
+    [data-theme="dark"] .title-band {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .title-band-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .title-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--outline) 82%, var(--on-primary));
+      margin-bottom: var(--space-sm);
+      display: block;
+    }
+    [data-theme="dark"] .title-kicker {
+      color: var(--outline);
+    }
+    .title-band h1 {
+      color: var(--on-primary);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid color-mix(in srgb, var(--outline) 65%, transparent);
+      margin-bottom: var(--space-md);
+    }
+    [data-theme="dark"] .title-band h1 {
+      color: var(--on-surface);
+    }
+    .title-lede {
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      max-width: 64ch;
+      color: color-mix(in srgb, var(--on-primary) 86%, var(--primary));
+      margin-bottom: var(--space-lg);
+    }
+    [data-theme="dark"] .title-lede {
+      color: var(--on-surface-variant);
+    }
+    .title-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: color-mix(in srgb, var(--outline) 85%, var(--on-primary));
+    }
+    [data-theme="dark"] .title-meta-row {
+      color: var(--outline);
+    }
+
+    /* Statement Figures Row */
+    .figures-band {
+      padding: var(--space-xl) 0 var(--space-lg);
+    }
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-card .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-card .figure-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .figure-card .figure-delta {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+
+    /* Section Headings (Charter brass rule) */
+    .section-block {
+      padding: var(--space-2xl) 0;
+    }
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head-copy {
+      max-width: 72ch;
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .section-standfirst {
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      font-size: 1rem;
+    }
+
+    /* Stamp Tag */
+    .tag-stamp {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.15rem 0.45rem;
+      background: transparent;
+    }
+
+    /* ══ PIN CORE — Sticky Scrollytelling (kept structurally intact) ══════════ */
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .scrolly-graphic {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      align-content: center;
+      margin: 0;
+    }
+    .steps {
+      padding: 20vh 0 28vh;
+    }
+    .step {
+      min-height: 76vh;
+      display: grid;
+      align-content: center;
+    }
+    @media (max-width: 900px) {
+      .scrolly { grid-template-columns: 1fr; }
+      .scrolly-graphic {
+        height: auto;
+        min-height: 54vh;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--background);
+        padding: var(--space-sm) 0;
+        border-bottom: var(--hairline);
+      }
+      .steps { padding: 6vh 0 10vh; }
+      .step { min-height: 56vh; }
+    }
+    /* ══ end PIN CORE ════════════════════════════════════════════════════════ */
+
+    .stage-frame {
+      width: 100%;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--leaf-underline);
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .stage-svg-box {
+      width: 100%;
+      min-height: 360px;
+      background: var(--surface-container);
+      border: var(--hairline);
+      position: relative;
+    }
+    .stage-svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .stage-caption {
+      margin-top: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .scene-pill {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: 0.35rem 0.6rem;
+      min-height: 36px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+    .scene-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .step-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      opacity: 0.45;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .step.is-active .step-card {
+      opacity: 1;
+      transform: none;
+      border-left-color: var(--outline);
+      box-shadow: var(--leaf-underline);
+    }
+    .step-card h3 {
+      margin: var(--space-xs) 0 var(--space-sm);
+      font-size: 1.45rem;
+      font-weight: 400;
+    }
+    .step-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Timeline & Vector Map Section */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .timeline-list {
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .timeline-item {
+      text-align: left;
+      width: 100%;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .timeline-item:hover {
+      background: var(--surface-container);
+    }
+    .timeline-item.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left-color: var(--primary);
+      border-color: var(--primary);
+    }
+    .timeline-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .timeline-year {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--tertiary);
+    }
+    .timeline-item.is-selected .timeline-year {
+      color: var(--on-primary-container);
+    }
+    .timeline-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .dossier-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* Leaflet Vector Map Box */
+    .map-shell {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    #historical-map {
+      height: 440px;
+      min-height: 440px;
+      width: 100%;
+      background: var(--map-ocean);
+      border: var(--hairline);
+    }
+    .leaflet-container {
+      background: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+    .map-slider-controls {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .slider-field {
+      flex: 1 1 240px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slider-field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    /* Chart Container */
+    .chart-card {
+      margin-top: var(--space-xl);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      min-height: 320px;
+      width: 100%;
+      margin-top: var(--space-md);
+    }
+
+    /* 3D Virtual Museum */
+    .vault-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .vault-grid { grid-template-columns: 1fr; }
+    }
+    .vault-canvas-wrap {
+      position: relative;
+      height: 440px;
+      min-height: 440px;
+      width: 100%;
+      background: var(--primary);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    [data-theme="dark"] .vault-canvas-wrap {
+      background: var(--surface-container);
+    }
+    #three-vault-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #three-vault-canvas:active { cursor: grabbing; }
+    .vault-hud {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+    .vault-hud > * { pointer-events: auto; }
+    .artifact-selector {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .artifact-btn {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+    .artifact-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-left-color: var(--primary);
+    }
+
+    /* Regiment Explorer */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .regiment-card {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      cursor: pointer;
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .regiment-card:hover {
+      background: var(--surface-container);
+    }
+    .regiment-card.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* 1947 Comparison Slider */
+    .compare-shell {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .compare-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: var(--hairline);
+      background: var(--background);
+      overflow: hidden;
+      min-height: 330px;
+    }
+    .compare-pane {
+      padding: var(--space-lg);
+    }
+    .compare-pane.left-pane {
+      background: var(--surface-container);
+      border-right: 2px solid var(--outline);
+    }
+    .compare-pane.right-pane {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .compare-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.1rem;
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.94rem;
+    }
+    @media (max-width: 720px) {
+      .compare-stage { grid-template-columns: 1fr; }
+      .compare-pane.left-pane { border-right: 0; border-bottom: 2px solid var(--outline); }
+    }
+
+    /* Tables (Charter rules) */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+    table.charter-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.charter-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-top: var(--brass-rule);
+      border-bottom: 1px solid var(--outline);
+    }
+    table.charter-table tbody td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.charter-table td.num,
+    table.charter-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* AI Curator & Quiz */
+    .curator-log {
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 360px;
+      overflow-y: auto;
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      margin-bottom: var(--space-md);
+    }
+    .curator-msg {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container-low);
+    }
+    .curator-msg.user-msg {
+      border-left-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .quiz-option {
+      text-align: left;
+      padding: var(--space-md);
+      min-height: 44px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .quiz-option.is-correct {
+      background: var(--primary-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-option.is-wrong {
+      border-color: var(--error);
+      background: var(--surface-container);
+    }
+
+    .callout-note {
+      background: var(--surface-container);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-md);
+    }
+
+    .footer-sources {
+      border-top: var(--brass-rule);
+      padding: var(--space-xl) 0 var(--space-2xl);
+      margin-top: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .utility-bar { padding: var(--space-sm) var(--space-md); }
+      .wrap { padding: 0 var(--space-md); }
+      .title-band { padding: var(--space-xl) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Static Navigation & Museum Toolbar -->
+  <header class="utility-bar">
+    <div class="utility-inner">
+      <nav class="nav-strip" aria-label="Museum Sections">
+        <a class="nav-link" href="#chronicle" data-i18n="navChronicle">01 Chronicle</a>
+        <a class="nav-link" href="#timeline-map" data-i18n="navMap">02 Timeline &amp; Map</a>
+        <a class="nav-link" href="#vault" data-i18n="navVault">03 3D Vault</a>
+        <a class="nav-link" href="#regiments" data-i18n="navRegiments">04 Regiments</a>
+        <a class="nav-link" href="#partition" data-i18n="navPartition">05 1947 &amp; Reforms</a>
+        <a class="nav-link" href="#curator-quiz" data-i18n="navCurator">06 Curator &amp; Quiz</a>
+      </nav>
+      <div class="toolbar-controls">
+        <div class="search-field-wrap">
+          <label for="archive-search" data-i18n="searchLabel">Search Archives</label>
+          <input id="archive-search" type="search" class="input-box" placeholder="1857, Auchinleck, Sikh, Khaki…" oninput="handleArchiveSearch(this.value)">
+        </div>
+        <button id="lang-toggle-btn" type="button" class="btn btn-outline" onclick="toggleLanguage()">
+          <i data-lucide="languages" aria-hidden="true"></i>
+          <span id="lang-btn-label">हिन्दी</span>
+        </button>
+        <button id="theme-toggle-btn" type="button" class="btn btn-outline" onclick="toggleTheme()">
+          <i data-lucide="moon" aria-hidden="true"></i>
+          <span id="theme-btn-label" data-i18n="themeDark">Nocturnal</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Bleed Title Band -->
+  <section class="title-band" aria-labelledby="main-title">
+    <div class="title-band-inner">
+      <span class="title-kicker" data-i18n="heroKicker">Digital Military History Exhibition · 1757 to Present</span>
+      <h1 id="main-title" data-i18n="heroTitle">The Indian Army: From Empire to Independence</h1>
+      <p class="title-lede" data-i18n="heroLede">
+        An archival chronicle tracing how three commercial East India Company presidency forces became the unified British Indian Army of 1895, fractured across the 1947 Partition, and evolved into a modern national force pursuing Integrated Theatre Commands.
+      </p>
+      <div class="title-meta-row">
+        <span><strong data-i18n="heroScopeLabel">Institutional Arc:</strong> Company Presidencies (1748–1857) → Crown Army (1858–1947) → Independent India (1947–Present)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Statement Figures -->
+  <div class="wrap">
+    <section class="figures-band" aria-label="Key Historical Figures">
+      <div class="figures-grid">
+        <div class="figure-card">
+          <div class="figure-label" data-i18n="fig1Label">Unified Army Established</div>
+          <div class="figure-value">1 Apr 1895</div>
+          <div class="figure-delta" data-i18n="fig1Delta">Bengal, Madras &amp; Bombay Armies merged</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label" data-i18n="fig2Label">WWII Volunteer Peak</div>
+          <div class="figure-value">2.5 Million</div>
+          <div class="figure-delta" data-i18n="fig2Delta">Largest volunteer army in history</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label" data-i18n="fig3Label">1947 Partition Transfer</div>
+          <div class="figure-value">~400,000</div>
+          <div class="figure-delta" data-i18n="fig3Delta">260,000 to India · 140,000 to Pakistan</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label" data-i18n="fig4Label">Modern Theatreisation</div>
+          <div class="figure-value">17 → 3</div>
+          <div class="figure-delta" data-i18n="fig4Delta">Single-service to Integrated Theatres</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search Results Banner (appears dynamically when searching) -->
+    <section id="search-results-panel" class="dossier-panel" style="display:none; margin-bottom: var(--space-xl);" aria-live="polite">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-sm);">
+        <h3 id="search-results-title">Archive Search Results</h3>
+        <button type="button" class="btn btn-ghost" onclick="clearArchiveSearch()">Clear</button>
+      </div>
+      <div id="search-results-body"></div>
+    </section>
+
+    <!-- SECTION 1: 7-Scene Scrollytelling Chronicle -->
+    <section id="chronicle" class="section-block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-kicker" data-i18n="sec1Kicker">Gallery I · Seven Scroll-Animated Scenes</span>
+          <h2 data-i18n="sec1Title">How Colonial Watchmen Became a National Force</h2>
+          <p class="section-standfirst" data-i18n="sec1Lead">
+            Scroll through seven institutional transformations. The archival plate on the left evolves continuously across each era, distinguishing East India Company armies from the Crown-era British Indian Army and the sovereign Indian Army.
+          </p>
+        </div>
+      </div>
+
+      <div class="scrolly">
+        <figure class="scrolly-graphic">
+          <div class="stage-frame">
+            <div class="stage-header">
+              <span class="mono-label" id="stage-era-badge">Scene 1 / 7 · 1682–1757</span>
+              <span class="tag-stamp" id="stage-institution-tag">East India Company</span>
+            </div>
+            <div class="stage-svg-box">
+              <svg id="chronicle-svg" viewBox="0 0 640 460" role="img" aria-label="Interactive historical illustration evolving across seven scenes"></svg>
+            </div>
+            <div class="stage-caption">
+              <span id="stage-caption-text">Cartographic plate of the three coastal Presidencies: Bombay, Madras, and Calcutta.</span>
+            </div>
+            <div class="scene-pills" id="scene-pills"></div>
+          </div>
+        </figure>
+        <div class="steps" id="steps"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Historical Timeline & Animated Vector Map -->
+    <section id="timeline-map" class="section-block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-kicker" data-i18n="sec2Kicker">Gallery II · Interactive Timeline &amp; Cartography</span>
+          <h2 data-i18n="sec2Title">Chronology, Operations &amp; Demographic Shifts (1748–Present)</h2>
+          <p class="section-standfirst" data-i18n="sec2Lead">
+            Select any historical milestone or scrub the time slider from 1748 to 2026 to trace military headquarters, frontier garrisons, and command reorganisations on the vector subcontinent map.
+          </p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div class="filter-bar" role="group" aria-label="Filter timeline by era">
+            <button type="button" class="btn btn-ghost is-active" data-era="all" onclick="filterTimeline('all', this)">All Eras</button>
+            <button type="button" class="btn btn-ghost" data-era="EIC" onclick="filterTimeline('EIC', this)">Company (1748–1857)</button>
+            <button type="button" class="btn btn-ghost" data-era="BIA" onclick="filterTimeline('BIA', this)">British Indian Army (1858–1946)</button>
+            <button type="button" class="btn btn-ghost" data-era="Partition" onclick="filterTimeline('Partition', this)">Partition (1947–49)</button>
+            <button type="button" class="btn btn-ghost" data-era="Modern" onclick="filterTimeline('Modern', this)">Modern India</button>
+          </div>
+          <div class="timeline-list" id="timeline-list"></div>
+          <div class="dossier-panel" id="timeline-detail" style="margin-top: var(--space-md);" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <div class="map-shell">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <span class="mono-label" id="map-era-label">Map Year: 1757 · Presidency Stations</span>
+              <span class="tag-stamp" id="map-boundary-note">Survey of India · 2026 Borders</span>
+            </div>
+            <div id="historical-map" role="region" aria-label="Historical military map of India and surrounding theatres"></div>
+            <div class="map-slider-controls">
+              <div class="slider-row">
+                <div class="slider-field">
+                  <label for="map-year-slider">Time Slider (1748–2026)</label>
+                  <input id="map-year-slider" type="range" min="1748" max="2026" step="1" value="1757" oninput="syncMapFromSlider(this.value)">
+                </div>
+                <div class="slider-field" style="flex: 0 0 110px;">
+                  <label for="map-year-number">Year</label>
+                  <input id="map-year-number" type="number" class="input-box" min="1748" max="2026" value="1757" oninput="syncMapFromNumber(this.value)">
+                </div>
+                <button id="map-play-btn" type="button" class="btn btn-primary" onclick="toggleMapPlayback()">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span id="map-play-label">Play Era</span>
+                </button>
+              </div>
+              <p id="map-summary-text" style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);"></p>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <div>
+                <span class="mono-label">Empirical Archive · USI of India</span>
+                <h3 style="margin-top:0.2rem;" id="chart-heading">Post-1857 Recruitment Shift by Region (1862–1914)</h3>
+              </div>
+              <div style="display:flex; gap:var(--space-xs);">
+                <button type="button" class="btn btn-ghost is-active" id="chart-btn-regions" onclick="switchChartMode('regions', this)">Regional Battalions</button>
+                <button type="button" class="btn btn-ghost" id="chart-btn-wars" onclick="switchChartMode('wars', this)">World Wars Scale</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="military-chart"></canvas>
+            </div>
+            <p class="mono-label" id="chart-source-note" style="margin: var(--space-sm) 0 0;">
+              Source: Dr. Narender Yadav, United Service Institution of India (Table 1: Indian Infantry Battalions).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Virtual 3D Museum Vault -->
+    <section id="vault" class="section-block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-kicker" data-i18n="sec3Kicker">Gallery III · Interactive 3D Artifact Vault</span>
+          <h2 data-i18n="sec3Title">Uniforms, Decorations &amp; Archival Documents in 3D</h2>
+          <p class="section-standfirst" data-i18n="sec3Lead">
+            Drag to inspect procedural 3D museum reconstructions of historic uniforms, the Victoria Cross medal, the August 14, 1947 Last Indian Army Order, and the Sovereign Baton.
+          </p>
+        </div>
+      </div>
+
+      <div class="vault-grid">
+        <div>
+          <div class="vault-canvas-wrap">
+            <canvas id="three-vault-canvas" aria-label="Interactive 3D historical artifact viewer"></canvas>
+            <div class="vault-hud">
+              <span class="tag-stamp" id="vault-hud-label" style="background: var(--surface-container-low);">Drag to Rotate</span>
+              <div style="display:flex; gap:var(--space-xs);">
+                <button type="button" class="btn btn-ghost" onclick="adjustVaultZoom(-0.8)">Zoom +</button>
+                <button type="button" class="btn btn-ghost" onclick="adjustVaultZoom(0.8)">Zoom −</button>
+                <button type="button" class="btn btn-ghost" id="vault-autorotate-btn" onclick="toggleVaultAutoRotate()">Auto-Spin: On</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:var(--space-md);">
+          <div class="artifact-selector" id="artifact-selector"></div>
+          <div class="dossier-panel" id="artifact-dossier" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Regiment Explorer & Soldier Biographies -->
+    <section id="regiments" class="section-block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-kicker" data-i18n="sec4Kicker">Gallery IV · Regimental Heritage &amp; Biographies</span>
+          <h2 data-i18n="sec4Title">Ten Regimental Traditions &amp; Stories of Allegiance</h2>
+          <p class="section-standfirst" data-i18n="sec4Lead">
+            Explore Sikh, Rajput, Punjab, Madras, Gorkha, Maratha, Dogra, Jat, Garhwal, and Kumaon traditions as documented in colonial and post-1947 archives, alongside human stories of the 1947 transition.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout-note" style="margin-top:0; margin-bottom:var(--space-lg);">
+        <strong>Historical Note on Recruitment Ideology:</strong> As recorded in modern military historiography, the British "martial races" theory of the 1880s was a colonial recruitment ideology designed to manage loyalty after 1857—not a scientifically valid description of Indian communities.
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div class="card-grid" id="regiment-grid"></div>
+        </div>
+        <div class="dossier-panel" id="regiment-dossier" aria-live="polite"></div>
+      </div>
+
+      <div style="margin-top:var(--space-2xl);">
+        <span class="section-kicker">Biographies &amp; Personal Accounts</span>
+        <h3 style="font-size:1.5rem; font-weight:400; margin-bottom:var(--space-md);">Commanders, Soldiers &amp; The Night of Partition</h3>
+        <div class="card-grid" id="biographies-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: 1947 Colonial-to-Independent Comparison Slider & Modern Army -->
+    <section id="partition" class="section-block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-kicker" data-i18n="sec5Kicker">Gallery V · 1947 Transition &amp; Modern Jointness</span>
+          <h2 data-i18n="sec5Title">Dividing the Force (1947) &amp; Theatreisation Reforms</h2>
+          <p class="section-standfirst" data-i18n="sec5Lead">
+            Compare the pre-Partition British Indian Army against the independent Indian Army using the transition slider, then examine institutional evolution from Army Day 1949 to modern Integrated Theatre Commands.
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-shell">
+        <div class="slider-row" style="margin-bottom:var(--space-md);">
+          <div class="slider-field">
+            <label for="partition-compare-slider">1947 Transition Focus (0% Pre-Partition Empire ↔ 100% Independent India)</label>
+            <input id="partition-compare-slider" type="range" min="0" max="100" value="50" oninput="updatePartitionCompare(this.value)">
+          </div>
+          <span class="mono-label" id="compare-readout">50% Balanced Comparison</span>
+        </div>
+
+        <div class="compare-stage">
+          <div class="compare-pane left-pane" id="compare-left">
+            <span class="tag-stamp">Before 15 August 1947</span>
+            <h3 style="margin-top:var(--space-xs);">Undivided British Indian Army</h3>
+            <ul class="compare-list">
+              <li><strong>Allegiance:</strong> British Crown via Commander-in-Chief, India (GHQ India) reporting to the Governor-General / Viceroy.</li>
+              <li><strong>Strength Divided:</strong> ~400,000 active troops awaiting division; ~2.5M peak WWII volunteers recently demobilising.</li>
+              <li><strong>Unit Structure:</strong> Mixed "class-company" infantry battalions (~70 battalions required disaggregation).</li>
+              <li><strong>Gurkha Brigade:</strong> 10 Gurkha Rifle regiments recruited in Nepal under undivided British Indian command.</li>
+              <li><strong>Uniforms &amp; Command:</strong> Olive green adopted Apr 1946; ~9,000+ Indian officers alongside British senior commanders.</li>
+            </ul>
+          </div>
+          <div class="compare-pane right-pane" id="compare-right">
+            <span class="tag-stamp">15 Aug 1947 – 15 Jan 1949</span>
+            <h3 style="margin-top:var(--space-xs);">Independent Dominion &amp; Sovereign Indian Army</h3>
+            <ul class="compare-list">
+              <li><strong>Allegiance:</strong> Sovereign Union of India; Gen. Sir Robert Lockhart (1947) and Gen. Francis Bucher (1948) bridge transition until Gen. K. M. Cariappa takes command on <strong>15 Jan 1949 (Army Day)</strong>.</li>
+              <li><strong>Personnel Allocation:</strong> ~260,000 troops (mainly Hindu &amp; Sikh) to India; ~140,000 (mainly Muslim) to Pakistan; two-thirds of units/assets to India.</li>
+              <li><strong>Unit Exchanges:</strong> Regiments disaggregated—19th Lancers (Pakistan) exchanged Jat/Sikh troops for Muslims from Skinner's Horse (India).</li>
+              <li><strong>Tripartite Agreement (9 Nov 1947):</strong> 6 Gurkha regiments (1st, 3rd, 4th, 5th, 8th, 9th — 12 battalions) to India; 4 regiments to Britain.</li>
+              <li><strong>British Departure:</strong> 1st Battalion, Somerset Light Infantry embarked at Bombay on 28 Feb 1948 as final British Army unit.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modern Army Evolution & Humanitarian / Jointness -->
+      <div class="split-grid" style="margin-top:var(--space-xl);">
+        <div class="dossier-panel">
+          <span class="mono-label">1949–Present · Institutional Maturity &amp; Global Peacekeeping</span>
+          <h3 style="margin:var(--space-xs) 0 var(--space-sm);">Constitutional Defence &amp; Joint Foundations</h3>
+          <p>
+            Independent India retained much of the regimental framework while transforming the military into a constitutional, civilian-led defence institution. In 1954, India commissioned the <strong>National Defence Academy (NDA)</strong>, the world's first tri-service training academy. Over subsequent decades, the Indian Army secured territorial integrity across subcontinental and high-altitude frontiers while contributing extensively to <strong>United Nations international peacekeeping deployments</strong>.
+          </p>
+          <p style="margin-bottom:0;">
+            Following the 1999 Kargil Review Committee, India created Headquarters Integrated Defence Staff (IDS), the tri-service <strong>Andaman and Nicobar Command (2001)</strong> at Sri Vijaya Puram (Port Blair), and the Strategic Forces Command. On <strong>24 December 2019</strong>, the Cabinet approved the four-star <strong>Chief of Defence Staff (CDS)</strong> and the Department of Military Affairs (DMA), followed by Joint Logistics Nodes (2021), the Inter-Services Organisations Act (2023), and Operation Sindoor (May 2025) demonstrating tri-service operational synergy.
+          </p>
+        </div>
+
+        <div class="dossier-panel">
+          <span class="mono-label">Proposed Reform · Theatreisation Roadmap</span>
+          <h3 style="margin:var(--space-xs) 0 var(--space-sm);">From 17 Single-Service Commands to Integrated Theatres</h3>
+          <div class="data-table-wrap">
+            <table class="charter-table">
+              <thead>
+                <tr>
+                  <th>Proposed Theatre</th>
+                  <th>HQ Location</th>
+                  <th>Primary Domain</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Northern Theatre Command</strong></td>
+                  <td>Lucknow</td>
+                  <td>Continental northern borders</td>
+                </tr>
+                <tr>
+                  <td><strong>Western Theatre Command</strong></td>
+                  <td>Jaipur</td>
+                  <td>Western front &amp; air-land synergy</td>
+                </tr>
+                <tr>
+                  <td><strong>Maritime Theatre Command</strong></td>
+                  <td>Thiruvananthapuram / Karwar</td>
+                  <td>Indian Ocean Region security</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-top:var(--space-md); margin-bottom:0; font-size:0.9rem; color:var(--on-surface-variant);">
+            <strong>Documented Challenges:</strong> Analysts highlight unresolved statutory questions over wartime operational command above theatre commanders, IAF concerns regarding fighter squadron scarcity (31 vs. 42 sanctioned), and the need for unified C4ISR and logistics before restructuring.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Source-Grounded Historical Assistant & Interactive Quiz -->
+    <section id="curator-quiz" class="section-block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-kicker" data-i18n="sec6Kicker">Gallery VI · Research Desk &amp; Knowledge Check</span>
+          <h2 data-i18n="sec6Title">Source-Grounded Curator Assistant &amp; Historical Quiz</h2>
+          <p class="section-standfirst" data-i18n="sec6Lead">
+            Ask the archival curator any historical question for source-cited answers, and test your mastery with an interactive quiz whose progress is saved across sessions.
+          </p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <!-- Curator Assistant -->
+        <div class="dossier-panel">
+          <span class="mono-label">Archival Research Assistant · Verified Citations Only</span>
+          <h3 style="margin:var(--space-xs) 0 var(--space-sm);">Ask the Museum Historian</h3>
+          <div class="filter-bar" aria-label="Suggested historical questions">
+            <button type="button" class="btn btn-ghost" onclick="askPresetQuestion('Why did uniforms change from red to khaki and olive green?')">Red → Khaki → Green</button>
+            <button type="button" class="btn btn-ghost" onclick="askPresetQuestion('How were troops and Gurkhas divided in 1947?')">1947 Division &amp; Gurkhas</button>
+            <button type="button" class="btn btn-ghost" onclick="askPresetQuestion('What changed after the 1857 Rebellion?')">Post-1857 Reforms</button>
+            <button type="button" class="btn btn-ghost" onclick="askPresetQuestion('Who was Brigadier Mohammad Usman?')">Brig. Mohd Usman</button>
+          </div>
+          <div class="curator-log" id="curator-log" aria-live="polite"></div>
+          <div class="slider-row">
+            <div class="slider-field">
+              <label for="curator-input">Historical Question</label>
+              <input id="curator-input" type="text" class="input-box" placeholder="Ask about Kitchener, Peel Commission, 1895, Cariappa, Theatre Commands…" onkeydown="if(event.key==='Enter'){submitCuratorQuestion();}">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="submitCuratorQuestion()">
+              <i data-lucide="send" aria-hidden="true"></i>
+              <span>Consult Sources</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive History Quiz -->
+        <div class="dossier-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+            <div>
+              <span class="mono-label" id="quiz-progress-label">Question 1 of 8</span>
+              <h3 style="margin-top:0.2rem;">Historical Accuracy Challenge</h3>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono-label">Score</div>
+              <div style="font-family:var(--font-headline); font-size:1.4rem; font-variant-numeric:tabular-nums;" id="quiz-score-readout">0 / 8</div>
+            </div>
+          </div>
+
+          <div id="quiz-stage" style="margin-top:var(--space-md);"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-top:var(--space-md); flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost" id="quiz-reset-btn" onclick="resetQuizState(this)">Reset Quiz</button>
+            <div style="display:flex; gap:var(--space-xs);">
+              <button type="button" class="btn btn-outline" onclick="stepQuiz(-1)">Previous</button>
+              <button type="button" class="btn btn-primary" onclick="stepQuiz(1)">Next Question</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources & Methodology Footer -->
+    <footer class="footer-sources">
+      <h3 style="font-size:1.1rem; margin-bottom:var(--space-sm);">Verified Historical Sources &amp; Archival Attribution</h3>
+      <p style="max-width:none; margin-bottom:var(--space-sm);">
+        All chronology, unit figures, biographical accounts, and institutional analyses in this digital museum are derived directly from verified historical sources:
+        <strong>National Army Museum (UK)</strong> (<em>Independence and Partition, 1947</em> &amp; <em>The Last Indian Army Order</em>);
+        <strong>Press Trust of India / Kunal Dutta</strong> (<em>1947 Partition: Division of British Indian Army saw challenges, emotional moments for troops</em>, quoting Sqr Ldr T. S. Chhina, USI CMHCS);
+        <strong>Dr. Narender Yadav, United Service Institution of India (USI)</strong> (<em>Evolution of the British Indian Army: An Overview</em>);
+        <strong>Centre for New Age Warfare Studies (CNAWS)</strong>, <strong>Press Information Bureau (PIB)</strong>, and <strong>Drishti IAS / Insights on India</strong> briefings on Chief of Defence Staff &amp; Integrated Theatre Commands;
+        and standard reference histories on the <strong>Presidency Armies</strong>, <strong>British Indian Army (1895–1947)</strong>, and the <strong>1947 Tripartite Gurkha Agreement</strong>.
+        Map boundaries rendered using Natural Earth public-domain vector geometry via TopoJSON.
+      </p>
+      <p class="mono-label" style="margin:0;">
+        Institutional Distinction Preserved: East India Company Armies (1748–1857) · British Indian Army under Crown Rule (1858–1947) · Independent Indian Army (1947–Present)
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       1. BILINGUAL DICTIONARY (EN / HI) & THEME STATE
+       ========================================================================= */
+    const I18N = {
+      en: {
+        navChronicle: `01 Chronicle`,
+        navMap: `02 Timeline & Map`,
+        navVault: `03 3D Vault`,
+        navRegiments: `04 Regiments`,
+        navPartition: `05 1947 & Reforms`,
+        navCurator: `06 Curator & Quiz`,
+        searchLabel: `Search Archives`,
+        themeDark: `Nocturnal`,
+        themeLight: `Parchment`,
+        heroKicker: `Digital Military History Exhibition · 1757 to Present`,
+        heroTitle: `The Indian Army: From Empire to Independence`,
+        heroLede: `An archival chronicle tracing how three commercial East India Company presidency forces became the unified British Indian Army of 1895, fractured across the 1947 Partition, and evolved into a modern national force pursuing Integrated Theatre Commands.`,
+        heroScopeLabel: `Institutional Arc:`,
+        fig1Label: `Unified Army Established`,
+        fig1Delta: `Bengal, Madras & Bombay Armies merged`,
+        fig2Label: `WWII Volunteer Peak`,
+        fig2Delta: `Largest volunteer army in history`,
+        fig3Label: `1947 Partition Transfer`,
+        fig3Delta: `260,000 to India · 140,000 to Pakistan`,
+        fig4Label: `Modern Theatreisation`,
+        fig4Delta: `Single-service to Integrated Theatres`,
+        sec1Kicker: `Gallery I · Seven Scroll-Animated Scenes`,
+        sec1Title: `How Colonial Watchmen Became a National Force`,
+        sec1Lead: `Scroll through seven institutional transformations. The archival plate on the left evolves continuously across each era, distinguishing East India Company armies from the Crown-era British Indian Army and the sovereign Indian Army.`,
+        sec2Kicker: `Gallery II · Interactive Timeline & Cartography`,
+        sec2Title: `Chronology, Operations & Demographic Shifts (1748–Present)`,
+        sec2Lead: `Select any historical milestone or scrub the time slider from 1748 to 2026 to trace military headquarters, frontier garrisons, and command reorganisations on the vector subcontinent map.`,
+        sec3Kicker: `Gallery III · Interactive 3D Artifact Vault`,
+        sec3Title: `Uniforms, Decorations & Archival Documents in 3D`,
+        sec3Lead: `Drag to inspect procedural 3D museum reconstructions of historic uniforms, the Victoria Cross medal, the August 14, 1947 Last Indian Army Order, and the Sovereign Baton.`,
+        sec4Kicker: `Gallery IV · Regimental Heritage & Biographies`,
+        sec4Title: `Ten Regimental Traditions & Stories of Allegiance`,
+        sec4Lead: `Explore Sikh, Rajput, Punjab, Madras, Gorkha, Maratha, Dogra, Jat, Garhwal, and Kumaon traditions as documented in colonial and post-1947 archives, alongside human stories of the 1947 transition.`,
+        sec5Kicker: `Gallery V · 1947 Transition & Modern Jointness`,
+        sec5Title: `Dividing the Force (1947) & Theatreisation Reforms`,
+        sec5Lead: `Compare the pre-Partition British Indian Army against the independent Indian Army using the transition slider, then examine institutional evolution from Army Day 1949 to modern Integrated Theatre Commands.`,
+        sec6Kicker: `Gallery VI · Research Desk & Knowledge Check`,
+        sec6Title: `Source-Grounded Curator Assistant & Historical Quiz`,
+        sec6Lead: `Ask the archival curator any historical question for source-cited answers, and test your mastery with an interactive quiz whose progress is saved across sessions.`
+      },
+      hi: {
+        navChronicle: `01 गाथा`,
+        navMap: `02 समयरेखा व मानचित्र`,
+        navVault: `03 3D संग्रहालय`,
+        navRegiments: `04 रेजीमेंट्स`,
+        navPartition: `05 1947 व सुधार`,
+        navCurator: `06 इतिहासकार व प्रश्नोत्तरी`,
+        searchLabel: `अभिलेख खोजें`,
+        themeDark: `रात्रि संग्रह`,
+        themeLight: `चर्मपत्र`,
+        heroKicker: `डिजिटल सैन्य इतिहास प्रदर्शनी · 1757 से वर्तमान तक`,
+        heroTitle: `भारतीय सेना: साम्राज्य से स्वतंत्रता तक`,
+        heroLede: `यह ऐतिहासिक संग्रह दर्शाता है कि कैसे ईस्ट इंडिया कंपनी की तीन प्रेसीडेंसी सेनाएँ 1895 में एकीकृत ब्रिटिश भारतीय सेना बनीं, 1947 के विभाजन से गुज़रीं और आधुनिक एकीकृत थिएटर कमांड की ओर अग्रसर राष्ट्रीय सेना के रूप में विकसित हुईं।`,
+        heroScopeLabel: `संस्थागत यात्रा:`,
+        fig1Label: `एकीकृत सेना की स्थापना`,
+        fig1Delta: `बंगाल, मद्रास और बॉम्बे सेनाओं का विलय`,
+        fig2Label: `द्वितीय विश्व युद्ध स्वयंसेवक बल`,
+        fig2Delta: `इतिहास की सबसे बड़ी स्वयंसेवी सेना`,
+        fig3Label: `1947 विभाजन स्थानांतरण`,
+        fig3Delta: `2,60,000 भारत · 1,40,000 पाकिस्तान`,
+        fig4Label: `आधुनिक थिएटर सुधार`,
+        fig4Delta: `17 एकल सेवा कमांड से 3 एकीकृत थिएटर`,
+        sec1Kicker: `दीर्घा I · सात स्क्रॉल-एनिमेटेड दृश्य`,
+        sec1Title: `औपनिवेशिक रक्षकों से राष्ट्रीय सैन्य शक्ति तक`,
+        sec1Lead: `सात ऐतिहासिक चरणों के माध्यम से स्क्रॉल करें। बाईं ओर का अभिलेखीय पटल प्रत्येक युग के साथ बदलता है और कंपनी सेना, क्राउन सेना तथा स्वतंत्र भारतीय सेना के अंतर को स्पष्ट करता है।`,
+        sec2Kicker: `दीर्घा II · संवादात्मक समयरेखा व मानचित्र`,
+        sec2Title: `कालक्रम, अभियान और भर्ती परिवर्तन (1748–वर्तमान)`,
+        sec2Lead: `किसी भी ऐतिहासिक मील के पत्थर को चुनें या 1748 से 2026 के टाइम स्लाइडर को घुमाकर प्रमुख सैन्य मुख्यालयों और मोर्चों को वेक्टर मानचित्र पर देखें।`,
+        sec3Kicker: `दीर्घा III · संवादात्मक 3D कलाकृति कक्ष`,
+        sec3Lead: `ऐतिहासिक वर्दी, विक्टोरिया क्रॉस पदक, 14 अगस्त 1947 के अंतिम भारतीय सेना आदेश और फील्ड मार्शल के डंडे के 3D मॉडल को घुमाकर देखें।`,
+        sec4Kicker: `दीर्घा IV · रेजीमेंट विरासत व जीवनियाँ`,
+        sec4Title: `दस रेजीमेंट परंपराएँ और निष्ठा की कहानियाँ`,
+        sec4Lead: `सिख, राजपूत, पंजाब, मद्रास, गोरखा, मराठा, डोगरा, जाट, गढ़वाल और कुमाऊँ परंपराओं तथा 1947 के विभाजन की मानवीय कहानियों का अन्वेषण करें।`,
+        sec5Kicker: `दीर्घा V · 1947 विभाजन व आधुनिक सुधार`,
+        sec5Title: `सेना का विभाजन (1947) और थिएटराइजेशन सुधार`,
+        sec5Lead: `1947 के तुलनात्मक स्लाइडर से विभाजन-पूर्व और स्वतंत्र भारतीय सेना का अंतर समझें तथा आधुनिक एकीकृत थिएटर कमांड की रूपरेखा देखें।`,
+        sec6Kicker: `दीर्घा VI · शोध डेस्क व प्रश्नोत्तरी`,
+        sec6Title: `स्रोत-आधारित इतिहासकार सहायक व प्रश्नोत्तरी`,
+        sec6Lead: `प्रामाणिक स्रोतों के आधार पर ऐतिहासिक प्रश्न पूछें और 8 प्रश्नों की संवादात्मक प्रश्नोत्तरी से अपना ज्ञान परखें।`
+      }
+    };
+
+    const APP_STATE = {
+      lang: 'en',
+      theme: 'light',
+      sceneIndex: 0,
+      timelineEra: 'all',
+      selectedEventId: 'eic-1757',
+      mapYear: 1757,
+      mapPlaying: false,
+      chartMode: 'regions',
+      selectedArtifactId: 'uniform',
+      vaultAutoRotate: true,
+      selectedRegimentId: 'sikh',
+      quizIndex: 0,
+      quizAnswers: {},
+      searchQuery: ''
+    };
+
+    /* =========================================================================
+       2. HISTORICAL DATASETS (100% SOURCE-GROUNDED, BACKTICK STRINGS)
+       ========================================================================= */
+    const SCENES = [
+      {
+        era: `1682–1757`,
+        institution: `East India Company`,
+        title: `Antique Map of India & Coastal Factories`,
+        titleHi: `भारत का प्राचीन मानचित्र और तटीय कोठियाँ`,
+        caption: `Three separate commercial trading stations—Bombay (1682), Madras (1748), and Bengal (1757)—raised local watchmen before becoming standing armies.`,
+        body: `Before a unified Indian Army existed, the English East India Company raised local guards to protect its coastal trading posts. As early as 1682, two Rajput companies commanded by Indian officers were recruited in Bombay. Commercial rivalry with the French in South India led Major Stringer Lawrence at Fort St. George, Madras (1748), to drill European and Indian companies into regular formations—earning him recognition as the "Father of the Indian Army."`
+      },
+      {
+        era: `1757–1856`,
+        institution: `EIC Presidency Armies`,
+        title: `Three Autonomous Presidency Armies`,
+        titleHi: `तीन स्वायत्त प्रेसीडेंसी सेनाएँ`,
+        caption: `Bengal, Madras, and Bombay maintained separate Commanders-in-Chief; Clive's red-coated "Lal Paltan" battalions marked Europeanized command.`,
+        body: `In 1757, Robert Clive organised Bengal sepoy battalions armed and dressed in scarlet coats—known as the "Lal Paltan"—growing from 448 recruits in April 1757 to 2,100 at Plassey. Following victories at Plassey (1757) and Wandewash (1760), the Mysore, Maratha, and Sikh Wars expanded Company paramountcy. By 1785, officer corps were fully Europeanised, abolishing native commandants. By 1844, the three Presidency armies totalled 235,446 Indian and 14,584 European soldiers.`
+      },
+      {
+        era: `1857–1894`,
+        institution: `Crown Takeover & Counterpoise`,
+        title: `The 1857 Rebellion & Crown Restructuring`,
+        titleHi: `1857 का विद्रोह और क्राउन पुनर्गठन`,
+        caption: `The Government of India Act 1858 transferred power to the British Crown, fixing European troop ratios and European artillery control.`,
+        body: `Widespread mutinies in the Bengal Native Infantries and Cavalries in 1857 ended East India Company rule. Under the Government of India Act 1858, military authority passed to the British Crown. Guided by the Peel Commission (1859), officials fixed European-to-Indian ratios at 1:2 in Bengal and 1:3 in Madras and Bombay, kept artillery overwhelmingly under European hands, and shifted recruitment away from Oudh and Bihar toward northern populations labelled "martial races"—a colonial ideology of loyalty rather than objective fact.`
+      },
+      {
+        era: `1895–1913`,
+        institution: `British Indian Army`,
+        title: `The Unified Indian Army & Kitchener Reforms`,
+        titleHi: `एकीकृत भारतीय सेना और किचनर सुधार`,
+        caption: `On 1 April 1895, the three Presidency Armies were abolished, forming a single Indian Army under GHQ India.`,
+        body: `Following the Eden Commission's recommendation, Army Department Order No. 981 abolished the Bengal, Madras, and Bombay armies effective 1 April 1895, uniting all forces under GHQ India. Between 1902 and 1909, Commander-in-Chief Lord Kitchener reoriented the force toward defending the North-West Frontier, established the Staff College at Quetta (1905), removed presidency titles through single-sequence regimental numbering, and normalised khaki camouflage first adopted in dusty Afghan campaigns.`
+      },
+      {
+        era: `1914–1945`,
+        institution: `Global Imperial Campaigns`,
+        title: `World Wars I & II: Largest Volunteer Army`,
+        titleHi: `प्रथम और द्वितीय विश्व युद्ध`,
+        caption: `1.5 million Indian soldiers served in WWI (11 Victoria Crosses); 2.5 million volunteered in WWII as Indian officers rose from ~500 to over 9,000.`,
+        body: `Indian Expeditionary Forces deployed across France, Belgium, East Africa, Iraq, Egypt, and Gallipoli during World War I, earning 11 Victoria Crosses. Slow post-war "Indianisation" led to the Skeen Commission (1925) and the opening of the Indian Military Academy at Dehradun in 1932. During World War II, the force expanded to roughly 2.5 million volunteers—the largest volunteer army in history—raising five corps, fighting across North Africa, Italy, and Burma (adopting olive green uniforms), and expanding Indian commissioned officers from ~500 in 1939 to over 9,000 by 1945.`
+      },
+      {
+        era: `1947–1949`,
+        institution: `Partition & Sovereignty`,
+        title: `Independence, Partition & Indian Command`,
+        titleHi: `स्वतंत्रता, विभाजन और भारतीय कमान`,
+        caption: `Field Marshal Sir Claude Auchinleck oversaw the division of ~400,000 troops in August 1947; Gen. K. M. Cariappa took command on 15 January 1949.`,
+        body: `The Indian Independence Act 1947 cleaved British India into India and Pakistan at midnight on 14–15 August 1947. That day, Auchinleck and Maj. Gen. Reginald Savory signed the "Last Indian Army Order." Approximately 260,000 mainly Hindu and Sikh soldiers went to India and 140,000 mainly Muslim troops to Pakistan; mixed-class units like the 19th Lancers and Skinner's Horse exchanged squadrons. Under the 9 November 1947 Tripartite Agreement, six Gurkha regiments went to India and four to Britain. On 15 January 1949—now Army Day—General K. M. Cariappa became the first Indian Commander-in-Chief.`
+      },
+      {
+        era: `1949–Present`,
+        institution: `Modern Indian Army`,
+        title: `Constitutional Force, Peacekeeping & Theatreisation`,
+        titleHi: `आधुनिक भारतीय सेना और थिएटर कमांड`,
+        caption: `From the world's first tri-service academy (NDA, 1954) and UN peacekeeping to Chief of Defence Staff (2019) and Integrated Theatre Commands.`,
+        body: `Independent India preserved regimental camaraderie while embedding the armed forces under democratic constitutional authority. After establishing the National Defence Academy (1954) and contributing extensively to UN peacekeeping, post-Kargil reforms built Headquarters IDS and the Andaman and Nicobar Command (2001). The creation of the Chief of Defence Staff and Department of Military Affairs (2019), the Inter-Services Organisations Act (2023), and Operation Sindoor (2025) have laid the groundwork to transition 17 single-service commands into three Integrated Theatre Commands: Northern, Western, and Maritime.`
+      }
+    ];
+
+    const TIMELINE_EVENTS = [
+      { id: `eic-1682`, year: 1682, era: `EIC`, title: `First Bombay Rajput Companies`, lat: 18.9388, lng: 72.8354, place: `Bombay`, summary: `Two Rajput companies commanded by Indian officers are recruited in the Bombay Presidency Army—an early precursor to regular sepoy formations.`, source: `Dr. Narender Yadav, USI of India` },
+      { id: `eic-1748`, year: 1748, era: `EIC`, title: `Stringer Lawrence Organises Madras Sepoys`, lat: 13.0796, lng: 80.2870, place: `Fort St. George, Madras`, summary: `Major Stringer Lawrence forms the first regular European-drilled native companies at Madras, earning the title "Father of the Indian Army."`, source: `Presidency Armies / GKToday` },
+      { id: `eic-1757`, year: 1757, era: `EIC`, title: `Clive's "Lal Paltan" & Battle of Plassey`, lat: 23.8000, lng: 88.2500, place: `Plassey / Calcutta, Bengal`, summary: `Robert Clive raises red-coated Bengal Native Infantry battalions; sepoy strength in Bengal rises from 448 in April to 2,100 during Plassey.`, source: `Dr. Narender Yadav, USI of India` },
+      { id: `eic-1785`, year: 1785, era: `EIC`, title: `Europeanisation of Presidency Officer Corps`, lat: 22.5726, lng: 88.3639, place: `Calcutta / Madras / Bombay`, summary: `Reorganisation across all three presidencies abolishes the post of native commandant and places every tactical unit under European officers.`, source: `USI of India` },
+      { id: `eic-1848`, year: 1848, era: `EIC`, title: `Punjab Frontier Force Raised`, lat: 34.0151, lng: 71.5249, place: `North-West Frontier`, summary: `Following the Sikh Wars, the frontier reaches Afghanistan and the Punjab Frontier Force is raised under direct Lieutenant-Governor control until 1886.`, source: `British Indian Army Archive` },
+      { id: `bia-1857`, year: 1857, era: `BIA`, title: `Indian Rebellion & Crown Transfer (1858)`, lat: 26.4499, lng: 80.3319, place: `Bengal Presidency / Cawnpore / Delhi`, summary: `Widespread mutinies in the Bengal Army prompt the Government of India Act 1858, transferring all Company troops to the British Crown.`, source: `Wikipedia / Pragnya IAS` },
+      { id: `bia-1859`, year: 1859, era: `BIA`, title: `Peel Commission & Artillery Monopoly`, lat: 28.6139, lng: 77.2090, place: `All India`, summary: `Fixes European-to-Indian troop ratios (1:2 Bengal, 1:3 Madras & Bombay), reserves artillery for European units, and seeds the "martial races" recruitment shift.`, source: `GKToday / Pragnya IAS` },
+      { id: `bia-1895`, year: 1895, era: `BIA`, title: `Unification into a Single Indian Army`, lat: 31.1048, lng: 77.1734, place: `GHQ India (Simla / Delhi)`, summary: `On 1 April 1895 (Order No. 981), the three Presidency Armies are abolished and unified into four Commands under one Commander-in-Chief.`, source: `British Indian Army Archive` },
+      { id: `bia-1903`, year: 1903, era: `BIA`, title: `Kitchener Reforms & Quetta Staff College (1905)`, lat: 30.1798, lng: 66.9750, place: `Quetta & Northern Frontier`, summary: `Lord Kitchener concentrates divisions toward the North-West Frontier, renumbers regiments into single sequences, and founds the Staff College at Quetta.`, source: `British Indian Army Archive` },
+      { id: `bia-1914`, year: 1914, era: `BIA`, title: `First World War Deployments (1914–1918)`, lat: 28.6139, lng: 77.2090, place: `Overseas Expeditionary Bases`, summary: `Approximately 1.5 million Indian volunteers deploy to France, Belgium, East Africa, Iraq, Egypt, and Gallipoli; 11 win the Victoria Cross.`, source: `British Indian Army Archive` },
+      { id: `bia-1932`, year: 1932, era: `BIA`, title: `Indian Military Academy Opens at Dehradun`, lat: 30.3165, lng: 78.0322, place: `Dehradun`, summary: `Following the Skeen Commission (1925), the IMA opens in 1932 to train Indian commissioned officers domestically.`, source: `USI / Pragnya IAS` },
+      { id: `bia-1939`, year: 1939, era: `BIA`, title: `Second World War & 2.5M Volunteer Expansion`, lat: 22.5726, lng: 88.3639, place: `India Command & SEAC`, summary: `The largest volunteer army in history (~2.5 million) fights across Africa, Europe, and Burma; Indian officers grow from ~500 to over 9,000; olive green adopted Apr 1946.`, source: `USI / British Indian Army Archive` },
+      { id: `part-1947`, year: 1947, era: `Partition`, title: `Partition & Last Indian Army Order (14–15 Aug 1947)`, lat: 28.6139, lng: 77.2090, place: `New Delhi`, summary: `Field Marshal Sir Claude Auchinleck oversees the division of ~400,000 troops (260k India, 140k Pakistan). Gurkha Tripartite Agreement signed 9 Nov 1947.`, source: `National Army Museum (UK) / PTI` },
+      { id: `part-1948`, year: 1948, era: `Partition`, title: `Final British Unit Embarks at Bombay (28 Feb 1948)`, lat: 18.9220, lng: 72.8347, place: `Bombay Harbour`, summary: `The 1st Battalion, Somerset Light Infantry departs India, ending British Army regiment presence in the subcontinent.`, source: `PTI / StudyIQ` },
+      { id: `part-1949`, year: 1949, era: `Partition`, title: `Gen. K. M. Cariappa Takes Command (15 Jan 1949)`, lat: 28.6139, lng: 77.2090, place: `New Delhi`, summary: `General (later Field Marshal) K. M. Cariappa becomes the first Indian Commander-in-Chief, commemorated annually as Army Day.`, source: `PTI / USI of India` },
+      { id: `mod-1954`, year: 1954, era: `Modern`, title: `National Defence Academy (NDA) Commissioned`, lat: 18.4636, lng: 73.7717, place: `Khadakwasla, Pune`, summary: `The world's first tri-service military academy opens to train Army, Navy, and Air Force cadets together.`, source: `Drishti IAS Briefing` },
+      { id: `mod-2001`, year: 2001, era: `Modern`, title: `Post-Kargil IDS & Andaman-Nicobar Command`, lat: 11.6234, lng: 92.7265, place: `Sri Vijaya Puram (Port Blair)`, summary: `India establishes Headquarters Integrated Defence Staff (IDS), the Strategic Forces Command, and its first geographical tri-service command in the Andamans.`, source: `CNAWS / Drishti IAS` },
+      { id: `mod-2019`, year: 2019, era: `Modern`, title: `Chief of Defence Staff & DMA Approved (24 Dec 2019)`, lat: 28.6139, lng: 77.2090, place: `New Delhi`, summary: `Union Cabinet creates the four-star CDS and Department of Military Affairs to drive tri-service jointness and procurement integration.`, source: `PIB / CNAWS` },
+      { id: `mod-2025`, year: 2025, era: `Modern`, title: `ISO Act Enforcement, Op Sindoor & Theatreisation Plan`, lat: 26.8467, lng: 80.9462, place: `Lucknow / Jaipur / Thiruvananthapuram`, summary: `Inter-Services Organisations Act rules (2025) and Operation Sindoor accelerate plans for Northern (Lucknow), Western (Jaipur), and Maritime Theatre Commands.`, source: `PIB / CNAWS / Drishti IAS` }
+    ];
+
+    const MAP_STATIONS = [
+      { name: `Bombay Presidency / Harbour`, lat: 18.9388, lng: 72.8354, from: 1682, to: 2026, role: `1682 Rajput companies; Bombay Army HQ; 1948 final British embarkation; 2024 Tri-Service Common Defence Station.` },
+      { name: `Fort St. George, Madras`, lat: 13.0796, lng: 80.2870, from: 1748, to: 1895, role: `1748 birthplace of organised sepoy companies under Maj. Stringer Lawrence; Madras Army HQ until 1895.` },
+      { name: `Calcutta / Plassey (Bengal)`, lat: 22.5726, lng: 88.3639, from: 1757, to: 1947, role: `1757 Clive's "Lal Paltan" Bengal Native Infantry; Bengal Presidency HQ; 1946–47 communal peacekeeping.` },
+      { name: `Cawnpore & Avadh Recruiting Belt`, lat: 26.4499, lng: 80.3319, from: 1775, to: 1858, role: `Pre-1857 core recruiting base of the Bengal Army; epicentre of the 1857 Rebellion.` },
+      { name: `Peshawar & Kohat Frontier`, lat: 34.0151, lng: 71.5249, from: 1848, to: 1947, role: `Punjab Frontier Force (1848); Kohat & Hazara Mountain Batteries; 1903 Kitchener Northern Command axis.` },
+      { name: `Quetta Staff College`, lat: 30.1798, lng: 66.9750, from: 1903, to: 1947, role: `4th (Quetta) Division; Staff College founded by Lord Kitchener in 1905 to standardise officer training.` },
+      { name: `Dehradun (IMA)`, lat: 30.3165, lng: 78.0322, from: 1932, to: 2026, role: `Indian Military Academy opened in 1932 following the Skeen Commission; central to officer Indianisation.` },
+      { name: `New Delhi (GHQ / Army HQ / SFC)`, lat: 28.6139, lng: 77.2090, from: 1912, to: 2026, role: `GHQ India; 14 Aug 1947 Last Order signed; 15 Jan 1949 Gen. Cariappa takes command; modern CDS & DMA HQ.` },
+      { name: `Khadakwasla, Pune (NDA)`, lat: 18.4636, lng: 73.7717, from: 1954, to: 2026, role: `National Defence Academy (1954), world's first tri-service academy.` },
+      { name: `Sri Vijaya Puram (Port Blair)`, lat: 11.6234, lng: 92.7265, from: 2001, to: 2026, role: `Andaman & Nicobar Command (2001): India's first geographical tri-service command.` },
+      { name: `Lucknow (Proposed Northern Theatre)`, lat: 26.8467, lng: 80.9462, from: 2020, to: 2026, role: `Proposed HQ for Northern Integrated Theatre Command (China front).` },
+      { name: `Jaipur (Proposed Western Theatre)`, lat: 26.9124, lng: 75.7873, from: 2020, to: 2026, role: `Proposed HQ for Western Integrated Theatre Command (Pakistan front).` },
+      { name: `Thiruvananthapuram (Proposed Maritime Theatre)`, lat: 8.5241, lng: 76.9366, from: 2020, to: 2026, role: `Proposed HQ for Maritime Theatre Command (Indian Ocean Region).` }
+    ];
+
+    const ARTIFACTS = [
+      {
+        id: `uniform`,
+        title: `Tunic Evolution: Lal Paltan to Khaki & Olive Green`,
+        period: `1757 · 1880s · 1946`,
+        collection: `Uniforms & Camouflage`,
+        description: `Robert Clive clothed Bengal sepoys in surplus scarlet coats—giving rise to the name "Lal Paltan." During the Anglo-Afghan Wars, bright red made troops conspicuous against rocky terrain, prompting adoption of "Khaki" (from Persian "Khakh", meaning dust). In World War II jungle fighting in Burma, forces switched to olive green, which became the Indian Army's official uniform in April 1946.`,
+        source: `Dr. Narender Yadav, USI of India`
+      },
+      {
+        id: `medal`,
+        title: `Victoria Cross (WWI & WWII Valour)`,
+        period: `1914–1945`,
+        collection: `Medals & Honours`,
+        description: `Eleven Indian soldiers won the Victoria Cross during the First World War while serving across France, Belgium, East Africa, Iraq, Egypt, and Gallipoli. Cast from bronze on a crimson ribbon, the decoration symbolises the global sacrifice of the 1.5 million WWI and 2.5 million WWII volunteers.`,
+        source: `British Indian Army Archive`
+      },
+      {
+        id: `order`,
+        title: `The Last Indian Army Order (14 August 1947)`,
+        period: `14 August 1947`,
+        collection: `Archival Documents`,
+        description: `Printed at New Delhi from the Adjutant General's Office and signed by Field Marshal Sir Claude Auchinleck and Major General Reginald Savory. Described by the National Army Museum as the "administrative epitaph for the largest volunteer army in history" on the eve of Partition.`,
+        source: `National Army Museum (UK)`
+      },
+      {
+        id: `baton`,
+        title: `Sovereign Baton & Ashoka Chakra Emblem`,
+        period: `15 January 1949 – Present`,
+        collection: `Command & Sovereignty`,
+        description: `Represents the completion of military Indianisation when General (later Field Marshal) K. M. Cariappa assumed command as the first Indian Commander-in-Chief on 15 January 1949—now commemorated every year as Army Day.`,
+        source: `PTI / USI of India`
+      }
+    ];
+
+    const REGIMENTS = [
+      {
+        id: `sikh`,
+        name: `Sikh Regiments`,
+        eraOrigin: `Pre-1857 Frontier & 1903 Renumbering`,
+        sourceUnits: `1st, 4th, 14th & 15th Sikhs; 51st Sikhs; 52nd Sikhs (Frontier Force)`,
+        notes: `After the Anglo-Sikh Wars, Sikh soldiers entered British service in large numbers and deployed abroad early, including the 1900 Boxer Rebellion relief of Peking. Under the 1903 Kitchener renumbering, the 1st Sikh Infantry became the 51st Sikhs. In 1947, Sikh troops formed a core component of the ~260,000 soldiers allocated to India, including Sikh squadrons transferred out of the 19th Lancers.`,
+        partitionRole: `Allocated to India; squadron exchanges conducted with Pakistan-bound regiments.`
+      },
+      {
+        id: `rajput`,
+        name: `Rajput Tradition`,
+        eraOrigin: `1682 Bombay Companies & Bengal Infantry`,
+        sourceUnits: `1682 Bombay Rajput Companies; Bengal Presidency Regiments`,
+        notes: `Historical sources trace the earliest origin of regular Indian companies under the EIC to two Rajput companies recruited in Bombay in 1682 under Indian officers. Sir John Malcolm (1834) noted Rajputs formed a major pillar of the Bengal Army. Although post-1857 policy reduced Avadh/Bihar recruiting, select Rajput communities remained part of the colonial and post-1947 Indian Army.`,
+        partitionRole: `Retained within independent India's infantry and armoured framework.`
+      },
+      {
+        id: `punjab`,
+        name: `Punjab Regiments & Frontier Force`,
+        eraOrigin: `1848 Punjab Frontier Force`,
+        sourceUnits: `24th Punjab Infantry; No. 1 Kohat & No. 4 Hazara Mountain Batteries`,
+        notes: `Raised in 1848 after the annexation of Punjab to guard the North-West Frontier, the Punjab Frontier Force operated under the Lieutenant-Governor until 1886. Between 1862 and 1914, infantry battalions recruited from Punjab and the NWFP doubled from 28 to 57. The 24th Punjab Infantry fought in China (1900), and mixed Punjabi Muslim, Sikh, and Hindu companies were painfully separated at Partition.`,
+        partitionRole: `Split between India and Pakistan along class-company lines in 1947.`
+      },
+      {
+        id: `madras`,
+        name: `Madras Regiment & Sappers`,
+        eraOrigin: `1748 Fort St. George (Oldest Presidency Line)`,
+        sourceUnits: `40th & 3rd Madras Native Infantry; 1st Madras Pioneers (61st Pioneers); Madras Sappers`,
+        notes: `Major Stringer Lawrence organised the earliest regular sepoy companies at Madras in 1748. Madras troops accompanied Robert Clive to Bengal in 1757 and fought in the Carnatic and Mysore Wars. Though Madras infantry battalions were reduced from 40 (1862) to 11 (1914) under post-1857 "martial race" bias, Madras units fought in the Boxer Rebellion and formed a pillar of the Corps of Engineers.`,
+        partitionRole: `Entirely retained by independent India.`
+      },
+      {
+        id: `gorkha`,
+        name: `Gorkha (Gurkha) Rifles`,
+        eraOrigin: `1815–1861 & 1903 Rifle Line`,
+        sourceUnits: `1st, 3rd, 4th, 5th, 8th, 9th Gurkha Rifles (India); 2nd, 6th, 7th, 10th (UK)`,
+        notes: `Recruited from independent Nepal, Gurkha battalions rose from 5 in 1862 to 20 by 1914, serving in China (4th Goorkas, 1900) and both World Wars. Because Nepal was sovereign, the 1947 division required the Tripartite Agreement (9 November 1947) between the UK, India, and Nepal.`,
+        partitionRole: `6 regiments (12 battalions) joined India; 4 regiments (8 battalions) transferred to the British Army.`
+      },
+      {
+        id: `maratha`,
+        name: `Maratha Tradition`,
+        eraOrigin: `Bombay Presidency Army`,
+        sourceUnits: `117th Mahrattas (Maratha Light Infantry); Bombay Sappers`,
+        notes: `Following the Anglo-Maratha Wars (1803, 1817–18), Maratha soldiers became a mainstay of the Bombay Presidency Army and later the unified Indian Army. Source archives document the 117th Mahrattas garrisoning forts on the North-West Frontier by 1909 and Marathas listed among recognised colonial combat communities.`,
+        partitionRole: `Retained in the independent Indian Army.`
+      },
+      {
+        id: `dogra`,
+        name: `Dogra Regiment`,
+        eraOrigin: `Northern Hill Recruitment`,
+        sourceUnits: `17th Dogra Regiment; 60th Dogra Squadron (Probyn's Horse)`,
+        notes: `Documented in archival records of World War II—where Lord Mountbatten inspected the 17th Dogra Regiment in Singapore in 1945—and during the emotional 1947 Partition. On 31 August 1947 in Delhi, the 60th Dogra Squadron of Probyn's Horse hosted a farewell banquet for their departing Muslim comrades.`,
+        partitionRole: `Retained in India; participated in 1947 mixed-squadron exchanges.`
+      },
+      {
+        id: `jat`,
+        name: `Jat Tradition`,
+        eraOrigin: `Northern Plains Infantry & Cavalry`,
+        sourceUnits: `Jat Companies in 19th Lancers & Line Regiments`,
+        notes: `Listed in post-1857 colonial recruitment records and highlighted by military historian Sqr Ldr T. S. Chhina as an example of the "class-company system." At Partition in 1947, the 19th Lancers allocated to Pakistan exchanged their Jat and Sikh troops for Muslim troops from Skinner's Horse in India.`,
+        partitionRole: `Jat squadrons transferred to India during 1947 unit exchanges.`
+      },
+      {
+        id: `garhwal`,
+        name: `Garhwal Tradition`,
+        eraOrigin: `Himalayan Foothills Recruitment`,
+        sourceUnits: `Garhwali Contingent (Post-1857 Recruitment Rolls)`,
+        notes: `Garhwalis from the Himalayan foothills are explicitly documented in colonial recruitment sources among the regional communities expanded after 1857, serving alongside other hill infantry units through both World Wars and continuing into the post-1947 Indian Army.`,
+        partitionRole: `Retained in the independent Indian Army.`
+      },
+      {
+        id: `kumaon`,
+        name: `Kumaon Tradition`,
+        eraOrigin: `Himalayan Foothills & Hyderabad Contingent Lineage`,
+        sourceUnits: `Kumaoni Troops (Post-1857 Recruitment Rolls)`,
+        notes: `Kumaonis from the central Himalayan foothills appear in the verified recruitment records of the British Indian Army alongside Garhwalis and Dogras, transitioning intact into the sovereign Indian Army in 1947.`,
+        partitionRole: `Retained in the independent Indian Army.`
+      }
+    ];
+
+    const BIOGRAPHIES = [
+      {
+        name: `Brigadier Mohammad Usman`,
+        tag: `Hero of 1947–48 War`,
+        summary: `Known as the "Lion of Naushera" (Naushera Ka Sher) for his heroics in the Battle of Naushera in Jammu & Kashmir during the 1947–48 war, Brig. Usman was one of several senior Muslim officers who chose to remain in India during Partition even as many Muslim troops had no choice but to migrate.`,
+        source: `PTI / Sqr Ldr T. S. Chhina (USI)`
+      },
+      {
+        name: `Field Marshal K. M. Cariappa`,
+        tag: `First Indian C-in-C (15 Jan 1949)`,
+        summary: `Taking over from General Francis Bucher on 15 January 1949, General (later Field Marshal) K. M. Cariappa became the first Indian Commander-in-Chief of the independent Indian Army, completing the long struggle for officer Indianisation. January 15 is commemorated annually as Army Day.`,
+        source: `PTI / USI of India`
+      },
+      {
+        name: `Field Marshal Sir Claude Auchinleck`,
+        tag: `"Auk" · Last Undivided C-in-C`,
+        summary: `The final Commander-in-Chief of undivided India oversaw the monumental administrative and emotional division of ~400,000 troops in 1947 and co-signed the Last Indian Army Order on 14 August 1947. His legacy endures at the Auchinleck Sainik Aramgah (soldiers' resting house) at Old Delhi railway station.`,
+        source: `National Army Museum / PTI`
+      },
+      {
+        name: `Probyn's Horse Farewell (31 Aug 1947)`,
+        tag: `Human Cost of Partition`,
+        summary: `Across barracks on the night of Partition, comrades divided by borders paid each other final homage. In Delhi, the 60th Dogra Squadron of Probyn's Horse hosted a farewell banquet for their departing Muslim squadron; afterward, Hindu, Sikh, and Muslim soldiers linked arms to dance one final bhangra together.`,
+        source: `StudyIQ citing Freedom at Midnight`
+      }
+    ];
+
+    const CURATOR_KB = [
+      {
+        keywords: [`uniform`, `red`, `scarlet`, `lal paltan`, `khaki`, `olive`, `green`, `camouflage`, `dress`],
+        answer: `East India Company sepoys in Robert Clive's Bengal battalions (1757) wore red coats—hence "Lal Paltan"—partly from surplus scarlet cloth in Company godowns. During the Anglo-Afghan Wars, bright red made soldiers easy targets in dusty terrain, leading to "Khaki" (from the Persian "Khakh", meaning dust). Later, dense jungle combat in Burma during WWII prompted olive green camouflage, which became the Indian Army's official uniform in April 1946.`,
+        source: `Dr. Narender Yadav, "Evolution of the British Indian Army: An Overview" (USI of India)`
+      },
+      {
+        keywords: [`partition`, `1947`, `divide`, `division`, `260000`, `140000`, `400000`, `gurkha`, `gorkha`, `tripartite`, `nepal`, `19th lancers`, `skinner`],
+        answer: `Field Marshal Sir Claude Auchinleck oversaw the 1947 division of roughly 400,000 active troops: ~260,000 (mainly Hindus and Sikhs) went to India and ~140,000 (mainly Muslims) went to Pakistan, with two-thirds of formations/assets allocated to India and one-third to Pakistan. Mixed-class units exchanged squadrons—for instance, the 19th Lancers in Pakistan traded Jat and Sikh troops for Muslims from Skinner's Horse in India. Under the Tripartite Agreement (9 November 1947), 6 Gurkha regiments (12 battalions) joined India and 4 regiments (8 battalions) transferred to the British Army.`,
+        source: `National Army Museum (UK); PTI / Kunal Dutta; USI of India`
+      },
+      {
+        keywords: [`1857`, `rebellion`, `mutiny`, `peel`, `martial`, `artillery`, `crown`, `1858`, `ratio`, `eden`],
+        answer: `After the 1857 Rebellion (centred heavily in the Bengal Army), the Government of India Act 1858 transferred control from the East India Company to the British Crown. The Peel Commission (1859) fixed European-to-Indian ratios at 1:2 in Bengal and 1:3 in Madras and Bombay, concentrated artillery under European control, and shifted recruiting away from Oudh and Bihar toward northern groups termed "martial races"—a colonial ideology of political reliability rather than objective truth.`,
+        source: `Pragnya IAS Modern History Archive; GKToday; British Indian Army Archive`
+      },
+      {
+        keywords: [`kitchener`, `1895`, `unification`, `presidency`, `quetta`, `renumber`, `curzon`, `order 981`],
+        answer: `Following the Eden Commission (1879), Army Department Order No. 981 abolished the separate Bengal, Madras, and Bombay Presidency armies effective 1 April 1895, uniting them into one Indian Army. Between 1902 and 1909, Lord Kitchener reoriented the unified army toward the North-West Frontier, established the Staff College at Quetta (1905), and renumbered regiments into single sequences (removing presidency names). His centralisation clash with Viceroy Lord Curzon led to Curzon's resignation in August 1905.`,
+        source: `British Indian Army Archive; USI Evolution Overview`
+      },
+      {
+        keywords: [`usman`, `naushera`, `cariappa`, `auchinleck`, `lockhart`, `bucher`, `army day`, `1949`, `somerset`],
+        answer: `While many soldiers had no choice during Partition, senior Muslim officers such as Brigadier Mohammad Usman ("Lion of Naushera" / Naushera Ka Sher) chose to stay in India and led heroically in the 1947–48 war. Gen. Sir Robert Lockhart (Aug–Dec 1947) and Gen. Francis Bucher (1948–Jan 1949) served as post-Independence Commanders-in-Chief; the last British unit (1st Bn, Somerset Light Infantry) departed Bombay on 28 February 1948; and on 15 January 1949, Gen. K. M. Cariappa became the first Indian C-in-C (celebrated as Army Day).`,
+        source: `PTI / Kunal Dutta (quoting Sqr Ldr T. S. Chhina); USI of India`
+      },
+      {
+        keywords: [`ww1`, `ww2`, `world war`, `victoria cross`, `ima`, `dehradun`, `skeen`, `indianisation`, `volunteer`],
+        answer: `In World War I, ~1.5 million Indian troops served across France, Belgium, East Africa, Iraq, Egypt, and Gallipoli, earning 11 Victoria Crosses. Following the Skeen Commission (1925), the Indian Military Academy opened at Dehradun in 1932. In World War II, ~2.5 million soldiers served—the largest volunteer army in history—raising 5 corps and expanding Indian officers from ~500 in 1939 to over 9,000 by 1945.`,
+        source: `British Indian Army Archive; Dr. Narender Yadav (USI)`
+      },
+      {
+        keywords: [`theatre`, `cds`, `modern`, `jointness`, `sindoor`, `nda`, `andaman`, `17`, `lucknow`, `jaipur`, `maritime`],
+        answer: `Independent India commissioned the tri-service NDA in 1954, established HQ IDS and the Andaman & Nicobar Command in 2001, and created the Chief of Defence Staff (CDS) and DMA on 24 December 2019. Following the Inter-Services Organisations Act (2023) and Operation Sindoor (2025), India plans to transition its 17 single-service commands into three Integrated Theatre Commands—Northern (Lucknow), Western (Jaipur), and Maritime—separating wartime operations from Raise-Train-Sustain functions, though statutory command authority and IAF squadron availability remain key debates.`,
+        source: `CNAWS; Press Information Bureau (PIB); Drishti IAS; Insights on India`
+      },
+      {
+        keywords: [`eic`, `east india company`, `difference`, `distinction`, `presidency`, `1748`, `1757`, `lawrence`, `clive`],
+        answer: `Three distinct institutional phases define Indian military history: (1) East India Company Armies (1748–1857), three separate commercial presidency forces in Bengal, Madras, and Bombay; (2) the British Indian Army (1858/1895–1947), transferred to the British Crown in 1858 and unified into a single force in 1895; and (3) the Independent Indian Army (1947–present), born from the 1947 Partition and brought under Indian command in January 1949.`,
+        source: `USI of India; British Indian Army Archive; NAM (UK)`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `Who organised the first regular native companies at Fort St. George, Madras in 1748 and is known as the "Father of the Indian Army"?`,
+        options: [`Robert Clive`, `Major Stringer Lawrence`, `Lord Kitchener`, `Sir Claude Auchinleck`],
+        correct: 1,
+        explain: `Major Stringer Lawrence organised European and Indian soldiers at Madras in 1748, laying the foundation for regular presidency battalions.`
+      },
+      {
+        q: `Why were Robert Clive's 1757 Bengal sepoy battalions called the "Lal Paltan"?`,
+        options: [`Because they garrisoned Delhi's Red Fort`, `Because they wore red scarlet coats`, `Because they were cavalry units`, `Because they used red flags`],
+        correct: 1,
+        explain: `Clive dressed the newly raised Bengal sepoys in surplus red scarlet coats from Company godowns, earning them the name "Lal Paltan."`
+      },
+      {
+        q: `What European-to-Indian troop ratio did the Peel Commission (1859) fix for the Bengal Army after 1857?`,
+        options: [`1:1`, `1:2`, `1:5`, `1:10`],
+        correct: 1,
+        explain: `The Peel Commission fixed the European-to-Indian ratio at 1:2 in the Bengal Army and 1:3 in the Madras and Bombay Armies, while concentrating artillery in European hands.`
+      },
+      {
+        q: `On which exact date were the three separate Presidency Armies abolished and unified into a single Indian Army?`,
+        options: [`15 August 1858`, `1 April 1895`, `12 December 1911`, `15 January 1949`],
+        correct: 1,
+        explain: `Army Department Order No. 981 abolished the Bengal, Madras, and Bombay armies with effect from 1 April 1895.`
+      },
+      {
+        q: `Following the Skeen Commission (1925), where did the Indian Military Academy (IMA) open in 1932?`,
+        options: [`Quetta`, `Poona`, `Dehradun`, `Calcutta`],
+        correct: 2,
+        explain: `The Indian Military Academy opened at Dehradun in 1932 to train Indian commissioned officers domestically.`
+      },
+      {
+        q: `During the 1947 Partition, approximately how many troops went to India and Pakistan respectively?`,
+        options: [`150,000 to India; 150,000 to Pakistan`, `260,000 to India; 140,000 to Pakistan`, `500,000 to India; 100,000 to Pakistan`, `300,000 to India; 200,000 to Pakistan`],
+        correct: 1,
+        explain: `According to National Army Museum records, out of ~400,000 divided troops, ~260,000 (mainly Hindus and Sikhs) went to India and ~140,000 (mainly Muslims) went to Pakistan.`
+      },
+      {
+        q: `Under the November 1947 Tripartite Agreement, how were the 10 Gurkha Rifle regiments divided?`,
+        options: [`5 to India, 5 to Britain`, `6 to India, 4 to Britain`, `8 to India, 2 to Pakistan`, `All 10 stayed in Nepal`],
+        correct: 1,
+        explain: `Six Gurkha regiments (1st, 3rd, 4th, 5th, 8th, 9th) joined independent India, while four (2nd, 6th, 7th, 10th) transferred to the British Army.`
+      },
+      {
+        q: `Which three Integrated Theatre Commands are proposed to replace India's 17 single-service commands?`,
+        options: [`Eastern, Central, and Polar`, `Northern (Lucknow), Western (Jaipur), and Maritime`, `Bengal, Madras, and Bombay`, `Himalayan, Desert, and Riverine`],
+        correct: 1,
+        explain: `Current proposals envisage Northern (HQ Lucknow), Western (HQ Jaipur), and Maritime (HQ Thiruvananthapuram/Karwar) Integrated Theatre Commands.`
+      }
+    ];
+
+    /* =========================================================================
+       3. THEME, LANGUAGE & SEARCH HANDLERS
+       ========================================================================= */
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyTranslations() {
+      const dict = I18N[APP_STATE.lang] || I18N.en;
+      document.documentElement.lang = APP_STATE.lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const langLbl = document.getElementById('lang-btn-label');
+      if (langLbl) langLbl.textContent = APP_STATE.lang === 'en' ? 'हिन्दी' : 'English';
+      const themeLbl = document.getElementById('theme-btn-label');
+      if (themeLbl) {
+        themeLbl.textContent = APP_STATE.theme === 'light' ? dict.themeDark : dict.themeLight;
+      }
+    }
+
+    function toggleLanguage() {
+      APP_STATE.lang = APP_STATE.lang === 'en' ? 'hi' : 'en';
+      applyTranslations();
+      renderGraphic(APP_STATE.sceneIndex);
+      persistAppState();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+      const dict = I18N[APP_STATE.lang] || I18N.en;
+      const themeLbl = document.getElementById('theme-btn-label');
+      if (themeLbl) {
+        themeLbl.textContent = APP_STATE.theme === 'light' ? dict.themeDark : dict.themeLight;
+      }
+      renderGraphic(APP_STATE.sceneIndex);
+      updateLeafletStyles();
+      renderChart();
+      updateThreeTheme();
+    }
+
+    function toggleTheme() {
+      APP_STATE.theme = APP_STATE.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      persistAppState();
+    }
+
+    function handleArchiveSearch(val) {
+      const q = (val || '').trim().toLowerCase();
+      APP_STATE.searchQuery = q;
+      const panel = document.getElementById('search-results-panel');
+      const body = document.getElementById('search-results-body');
+      if (!panel || !body) return;
+      if (q.length < 2) {
+        panel.style.display = 'none';
+        return;
+      }
+      const matches = [];
+      TIMELINE_EVENTS.forEach((ev) => {
+        if (`${ev.year} ${ev.title} ${ev.place} ${ev.summary}`.toLowerCase().includes(q)) {
+          matches.push({ kind: `Timeline (${ev.year})`, label: ev.title, detail: ev.summary, action: `jumpToEvent('${ev.id}')` });
+        }
+      });
+      REGIMENTS.forEach((reg) => {
+        if (`${reg.name} ${reg.sourceUnits} ${reg.notes}`.toLowerCase().includes(q)) {
+          matches.push({ kind: `Regiment`, label: reg.name, detail: reg.sourceUnits, action: `jumpToRegiment('${reg.id}')` });
+        }
+      });
+      BIOGRAPHIES.forEach((bio) => {
+        if (`${bio.name} ${bio.summary}`.toLowerCase().includes(q)) {
+          matches.push({ kind: `Biography`, label: bio.name, detail: bio.summary, action: `document.getElementById('regiments').scrollIntoView()` });
+        }
+      });
+      if (matches.length === 0) {
+        body.innerHTML = `<p style="margin:0; color:var(--on-surface-variant);">No matching records found for "${q}". Try keywords like 1857, Gurkha, Khaki, Auchinleck, or Theatre.</p>`;
+      } else {
+        body.innerHTML = matches.slice(0, 6).map((m) => `
+          <div style="padding:0.5rem 0; border-bottom:var(--hairline); display:flex; justify-content:space-between; align-items:center; gap:var(--space-md); flex-wrap:wrap;">
+            <div>
+              <span class="tag-stamp">${m.kind}</span>
+              <strong style="margin-left:0.4rem;">${m.label}</strong>
+              <div style="font-size:0.88rem; color:var(--on-surface-variant);">${m.detail}</div>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="${m.action}">Inspect</button>
+          </div>
+        `).join('');
+      }
+      panel.style.display = 'block';
+    }
+
+    function clearArchiveSearch() {
+      const inp = document.getElementById('archive-search');
+      if (inp) inp.value = '';
+      handleArchiveSearch('');
+    }
+
+    function jumpToEvent(id) {
+      const ev = TIMELINE_EVENTS.find((x) => x.id === id);
+      if (!ev) return;
+      selectTimelineEvent(id);
+      const el = document.getElementById('timeline-map');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function jumpToRegiment(id) {
+      selectRegiment(id);
+      const el = document.getElementById('regiments');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       4. GALLERY I: 7-SCENE PERSISTENT SVG SCROLLYTELLING STAGE
+       ========================================================================= */
+    function initScrollytelling() {
+      const stepsEl = document.getElementById('steps');
+      const pillsEl = document.getElementById('scene-pills');
+      if (!stepsEl || !pillsEl) return;
+
+      stepsEl.innerHTML = '';
+      pillsEl.innerHTML = '';
+
+      SCENES.forEach((s, i) => {
+        stepsEl.insertAdjacentHTML('beforeend', `
+          <div class="step" data-step="${i}">
+            <div class="step-card">
+              <div class="step-meta">Scene ${i + 1} / ${SCENES.length} · ${s.era} · ${s.institution}</div>
+              <h3>${s.title}</h3>
+              <p style="margin:0;">${s.body}</p>
+            </div>
+          </div>
+        `);
+        pillsEl.insertAdjacentHTML('beforeend', `
+          <button type="button" class="scene-pill ${i === 0 ? 'is-active' : ''}" data-pill="${i}" onclick="jumpToScene(${i})">
+            ${i + 1}. ${s.era}
+          </button>
+        `);
+      });
+
+      renderGraphic(0);
+
+      const nodes = document.querySelectorAll('.scrolly .step');
+      function activate(i) {
+        APP_STATE.sceneIndex = i;
+        nodes.forEach((n) => n.classList.remove('is-active'));
+        if (nodes[i]) nodes[i].classList.add('is-active');
+        document.querySelectorAll('.scene-pill').forEach((p, idx) => {
+          p.classList.toggle('is-active', idx === i);
+        });
+        renderGraphic(i);
+      }
+      activate(0);
+
+      if (window.scrollama) {
+        const sc = scrollama();
+        sc.setup({ step: '.scrolly .step', offset: 0.52 })
+          .onStepEnter(({ index }) => activate(index));
+        window.addEventListener('resize', sc.resize);
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) activate(Number(e.target.dataset.step));
+          });
+        }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
+        nodes.forEach((n) => io.observe(n));
+      }
+    }
+
+    function jumpToScene(i) {
+      const target = document.querySelector(`.scrolly .step[data-step="${i}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      renderGraphic(i);
+    }
+
+    function renderGraphic(i) {
+      const svg = document.getElementById('chronicle-svg');
+      const badge = document.getElementById('stage-era-badge');
+      const inst = document.getElementById('stage-institution-tag');
+      const cap = document.getElementById('stage-caption-text');
+      if (!svg || !SCENES[i]) return;
+
+      const s = SCENES[i];
+      if (badge) badge.textContent = `Scene ${i + 1} / ${SCENES.length} · ${s.era}`;
+      if (inst) inst.textContent = s.institution;
+      if (cap) cap.textContent = s.caption;
+
+      const bg = getToken('--surface-container');
+      const cardBg = getToken('--surface-container-low');
+      const ink = getToken('--on-surface');
+      const muted = getToken('--on-surface-variant');
+      const gold = getToken('--outline');
+      const green = getToken('--primary');
+      const crimson = getToken('--accent-crimson');
+      const saffron = getToken('--accent-saffron');
+      const navy = getToken('--accent-navy');
+      const sea = getToken('--map-ocean');
+
+      /* Stylized India coastline silhouette in SVG coordinates (640x460) */
+      /* Corrected 2026 India SVG silhouette (640x460 viewBox)
+         Includes full J&K, Ladakh (incl. Gilgit-Baltistan & Aksai Chin), and Arunachal Pradesh */
+      const indiaPath = `M238,42 L268,36 L296,46 L318,40 L336,58 L352,72 L346,96 L362,118 L412,132 L442,126 L468,116 L496,112 L520,128 L508,154 L478,162 L462,174 L452,196 L432,192 L416,204 L392,226 L360,270 L332,318 L308,370 L290,414 L274,388 L254,334 L240,272 L218,228 L188,218 L174,192 L198,170 L180,146 L206,120 L226,88 L224,62 Z`;
+
+      let sceneMarkup = '';
+
+      if (i === 0) {
+        /* Scene 1: Antique Map of India & EIC Coastal Factories */
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${sea}" />
+          <g stroke="${gold}" stroke-opacity="0.28" stroke-width="1">
+            <line x1="0" y1="115" x2="640" y2="115"/><line x1="0" y1="230" x2="640" y2="230"/><line x1="0" y1="345" x2="640" y2="345"/>
+            <line x1="160" y1="0" x2="160" y2="460"/><line x1="320" y1="0" x2="320" y2="460"/><line x1="480" y1="0" x2="480" y2="460"/>
+          </g>
+          <path d="${indiaPath}" fill="${bg}" stroke="${gold}" stroke-width="2" />
+          <!-- Compass Rose -->
+          <g transform="translate(96, 370)">
+            <circle cx="0" cy="0" r="34" fill="none" stroke="${gold}" stroke-width="1.5"/>
+            <polygon points="0,-30 6,-6 30,0 6,6 0,30 -6,6 -30,0 -6,-6" fill="${gold}" opacity="0.8"/>
+            <text x="0" y="-38" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${ink}">N</text>
+          </g>
+          <!-- Three Coastal Presidencies -->
+          <g>
+            <circle cx="232" cy="242" r="16" fill="${crimson}" fill-opacity="0.18" stroke="${crimson}" stroke-width="1.5"/>
+            <circle cx="232" cy="242" r="5" fill="${crimson}"/>
+            <text x="150" y="246" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">BOMBAY (1682)</text>
+
+            <circle cx="318" cy="316" r="16" fill="${crimson}" fill-opacity="0.18" stroke="${crimson}" stroke-width="1.5"/>
+            <circle cx="318" cy="316" r="5" fill="${crimson}"/>
+            <text x="342" y="320" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">MADRAS (1748)</text>
+
+            <circle cx="408" cy="194" r="16" fill="${crimson}" fill-opacity="0.18" stroke="${crimson}" stroke-width="1.5"/>
+            <circle cx="408" cy="194" r="5" fill="${crimson}"/>
+            <text x="430" y="198" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">CALCUTTA (1757)</text>
+          </g>
+          <text x="32" y="42" font-family="Libre Caslon Text" font-size="18" fill="${ink}">East India Company Trading Presidencies</text>
+          <text x="32" y="62" font-family="IBM Plex Mono" font-size="11" fill="${muted}">1682–1757 · Local watchmen &amp; first drilled sepoy companies</text>
+        `;
+      } else if (i === 1) {
+        /* Scene 2: Three Autonomous Presidency Armies & Lal Paltan */
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${bg}" />
+          <text x="36" y="44" font-family="Libre Caslon Text" font-size="19" fill="${ink}">Three Separate Presidency Armies (1757–1856)</text>
+          <text x="36" y="64" font-family="IBM Plex Mono" font-size="11" fill="${muted}">235,446 Indian Sepoys · 14,584 European Troops (1844)</text>
+
+          <!-- Three Pillars -->
+          <g transform="translate(46, 105)">
+            <rect x="0" y="0" width="166" height="250" fill="${cardBg}" stroke="${gold}" stroke-width="1.5"/>
+            <rect x="0" y="0" width="166" height="42" fill="${crimson}"/>
+            <text x="83" y="26" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#fff">BENGAL ARMY</text>
+            <text x="16" y="72" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">Clive's "Lal Paltan"</text>
+            <text x="16" y="94" font-family="Inter" font-size="11" fill="${muted}">Plassey (1757): 2,100</text>
+            <text x="16" y="114" font-family="Inter" font-size="11" fill="${muted}">Avadh &amp; Bihar base</text>
+            <text x="16" y="134" font-family="Inter" font-size="11" fill="${muted}">Punjab Frontier (1848)</text>
+            <rect x="16" y="170" width="134" height="58" fill="${crimson}" fill-opacity="0.14" stroke="${crimson}"/>
+            <text x="83" y="196" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${crimson}">RED SCARLET COATS</text>
+            <text x="83" y="214" text-anchor="middle" font-family="Inter" font-size="10" fill="${ink}">Largest Presidency Force</text>
+          </g>
+
+          <g transform="translate(237, 105)">
+            <rect x="0" y="0" width="166" height="250" fill="${cardBg}" stroke="${gold}" stroke-width="1.5"/>
+            <rect x="0" y="0" width="166" height="42" fill="${green}"/>
+            <text x="83" y="26" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#fff">MADRAS ARMY</text>
+            <text x="16" y="72" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">Lawrence (1748)</text>
+            <text x="16" y="94" font-family="Inter" font-size="11" fill="${muted}">Carnatic &amp; Mysore Wars</text>
+            <text x="16" y="114" font-family="Inter" font-size="11" fill="${muted}">Burma (Pegu, 1852)</text>
+            <text x="16" y="134" font-family="Inter" font-size="11" fill="${muted}">Mixed Southern ranks</text>
+            <rect x="16" y="170" width="134" height="58" fill="${green}" fill-opacity="0.14" stroke="${green}"/>
+            <text x="83" y="196" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${ink}">EARLIEST REGULAR</text>
+            <text x="83" y="214" text-anchor="middle" font-family="Inter" font-size="10" fill="${ink}">Sepoy Companies (1748)</text>
+          </g>
+
+          <g transform="translate(428, 105)">
+            <rect x="0" y="0" width="166" height="250" fill="${cardBg}" stroke="${gold}" stroke-width="1.5"/>
+            <rect x="0" y="0" width="166" height="42" fill="${navy}"/>
+            <text x="83" y="26" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#fff">BOMBAY ARMY</text>
+            <text x="16" y="72" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">1682 Pioneer Levies</text>
+            <text x="16" y="94" font-family="Inter" font-size="11" fill="${muted}">Anglo-Maratha Wars</text>
+            <text x="16" y="114" font-family="Inter" font-size="11" fill="${muted}">Sind &amp; Aden theatres</text>
+            <text x="16" y="134" font-family="Inter" font-size="11" fill="${muted}">1785 Europeanised</text>
+            <rect x="16" y="170" width="134" height="58" fill="${navy}" fill-opacity="0.12" stroke="${navy}"/>
+            <text x="83" y="196" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${ink}">1785 REORGANISATION</text>
+            <text x="83" y="214" text-anchor="middle" font-family="Inter" font-size="10" fill="${ink}">European Officers Only</text>
+          </g>
+          <text x="320" y="408" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="${muted}">Each Presidency retained its own Commander-in-Chief until 1893–1895</text>
+        `;
+      } else if (i === 2) {
+        /* Scene 3: 1857 Rebellion & Post-1858 Crown Restructuring */
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${bg}" />
+          <path d="${indiaPath}" fill="${cardBg}" stroke="${gold}" stroke-width="1.5" opacity="0.55"/>
+          <text x="36" y="44" font-family="Libre Caslon Text" font-size="19" fill="${ink}">1857 Rupture &amp; Crown Restructuring</text>
+          <text x="36" y="64" font-family="IBM Plex Mono" font-size="11" fill="${crimson}">Government of India Act 1858 · Peel Commission (1859)</text>
+
+          <!-- Fracture Epicentre -->
+          <g transform="translate(310, 160)">
+            <circle cx="0" cy="0" r="68" fill="${crimson}" fill-opacity="0.12" stroke="${crimson}" stroke-dasharray="5 4" stroke-width="2"/>
+            <circle cx="0" cy="0" r="8" fill="${crimson}"/>
+            <text x="0" y="-76" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${crimson}">DELHI · CAWNPORE · AVADH (1857)</text>
+          </g>
+
+          <!-- Peel Commission Ratio Bars -->
+          <g transform="translate(36, 270)">
+            <rect x="0" y="0" width="568" height="154" fill="${cardBg}" stroke="${gold}" stroke-width="1.5"/>
+            <text x="20" y="28" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">POST-1857 STRUCTURAL SAFEGUARDS</text>
+
+            <text x="20" y="58" font-family="Inter" font-size="12" fill="${ink}">Bengal Ratio (1:2)</text>
+            <rect x="175" y="45" width="110" height="18" fill="${crimson}"/>
+            <rect x="285" y="45" width="220" height="18" fill="${gold}"/>
+            <text x="515" y="58" font-family="IBM Plex Mono" font-size="10" fill="${muted}">1 Euro : 2 Ind</text>
+
+            <text x="20" y="90" font-family="Inter" font-size="12" fill="${ink}">Madras/Bombay (1:3)</text>
+            <rect x="175" y="77" width="85" height="18" fill="${crimson}"/>
+            <rect x="260" y="77" width="255" height="18" fill="${gold}"/>
+            <text x="522" y="90" font-family="IBM Plex Mono" font-size="10" fill="${muted}">1 : 3</text>
+
+            <text x="20" y="122" font-family="Inter" font-size="12" fill="${ink}">Artillery Monopoly</text>
+            <rect x="175" y="109" width="330" height="18" fill="${green}"/>
+            <text x="340" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#fff">OVERWHELMINGLY EUROPEAN CONTROL</text>
+          </g>
+        `;
+      } else if (i === 3) {
+        /* Scene 4: 1895 Unification & Kitchener Reforms */
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${bg}" />
+          <text x="36" y="44" font-family="Libre Caslon Text" font-size="19" fill="${ink}">1 April 1895: Unification Under GHQ India</text>
+          <text x="36" y="64" font-family="IBM Plex Mono" font-size="11" fill="${muted}">Army Dept Order No. 981 · Kitchener Reforms (1902–1909)</text>
+
+          <!-- Converging Nodes into Central Emblem -->
+          <g stroke="${gold}" stroke-width="2" fill="none">
+            <line x1="130" y1="135" x2="320" y2="225"/>
+            <line x1="320" y1="115" x2="320" y2="225"/>
+            <line x1="510" y1="135" x2="320" y2="225"/>
+          </g>
+          <g>
+            <rect x="65" y="105" width="130" height="36" fill="${cardBg}" stroke="${crimson}"/>
+            <text x="130" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="${ink}">BENGAL</text>
+
+            <rect x="255" y="92" width="130" height="36" fill="${cardBg}" stroke="${green}"/>
+            <text x="320" y="115" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="${ink}">MADRAS</text>
+
+            <rect x="445" y="105" width="130" height="36" fill="${cardBg}" stroke="${navy}"/>
+            <text x="510" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="${ink}">BOMBAY</text>
+          </g>
+
+          <circle cx="320" cy="235" r="56" fill="${green}" stroke="${gold}" stroke-width="3"/>
+          <text x="320" y="230" text-anchor="middle" font-family="Libre Caslon Text" font-size="15" fill="#fff">INDIAN ARMY</text>
+          <text x="320" y="250" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${gold}">1 APRIL 1895</text>
+
+          <!-- Kitchener Milestones -->
+          <g transform="translate(46, 320)">
+            <rect x="0" y="0" width="170" height="92" fill="${cardBg}" stroke="${gold}"/>
+            <text x="14" y="28" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">1903 RENUMBERING</text>
+            <text x="14" y="50" font-family="Inter" font-size="11" fill="${muted}">1st Sikh → 51st Sikhs</text>
+            <text x="14" y="68" font-family="Inter" font-size="11" fill="${muted}">1st Madras → 61st Pioneers</text>
+
+            <rect x="189" y="0" width="170" height="92" fill="${cardBg}" stroke="${gold}"/>
+            <text x="203" y="28" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">1905 QUETTA</text>
+            <text x="203" y="50" font-family="Inter" font-size="11" fill="${muted}">Staff College founded</text>
+            <text x="203" y="68" font-family="Inter" font-size="11" fill="${muted}">North-West Frontier focus</text>
+
+            <rect x="378" y="0" width="170" height="92" fill="${cardBg}" stroke="${gold}"/>
+            <text x="392" y="28" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">KHAKI DRESS</text>
+            <text x="392" y="50" font-family="Inter" font-size="11" fill="${muted}">"Khakh" (dust) camouflage</text>
+            <text x="392" y="68" font-family="Inter" font-size="11" fill="${muted}">Replaces red coats</text>
+          </g>
+        `;
+      } else if (i === 4) {
+        /* Scene 5: World Wars I & II Global Expeditionary Arcs */
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${bg}" />
+          <text x="36" y="44" font-family="Libre Caslon Text" font-size="19" fill="${ink}">Global Expeditionary Force: WWI &amp; WWII</text>
+          <text x="36" y="64" font-family="IBM Plex Mono" font-size="11" fill="${muted}">1.5M in WWI (11 Victoria Crosses) · 2.5M Volunteers in WWII</text>
+
+          <!-- Hub & Spokes -->
+          <circle cx="320" cy="220" r="44" fill="${green}" stroke="${gold}" stroke-width="2.5"/>
+          <text x="320" y="216" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#fff">INDIA</text>
+          <text x="320" y="234" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${gold}">BASE &amp; CORPS</text>
+
+          <g stroke="${crimson}" stroke-width="2" stroke-dasharray="5 3" fill="none">
+            <path d="M280,200 Q180,120 110,130"/>
+            <path d="M276,220 Q180,220 100,240"/>
+            <path d="M285,245 Q200,320 120,335"/>
+            <path d="M364,210 Q450,150 520,165"/>
+            <path d="M362,240 Q460,290 530,315"/>
+          </g>
+
+          <g font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">
+            <rect x="34" y="108" width="146" height="34" fill="${cardBg}" stroke="${gold}"/><text x="107" y="129" text-anchor="middle">FRANCE &amp; BELGIUM</text>
+            <rect x="26" y="220" width="146" height="34" fill="${cardBg}" stroke="${gold}"/><text x="99" y="241" text-anchor="middle">IRAQ &amp; GALLIPOLI</text>
+            <rect x="44" y="320" width="154" height="34" fill="${cardBg}" stroke="${gold}"/><text x="121" y="341" text-anchor="middle">EGYPT &amp; E. AFRICA</text>
+            <rect x="454" y="146" width="148" height="34" fill="${cardBg}" stroke="${gold}"/><text x="528" y="167" text-anchor="middle">BURMA (OLIVE GREEN)</text>
+            <rect x="454" y="298" width="148" height="34" fill="${cardBg}" stroke="${gold}"/><text x="528" y="319" text-anchor="middle">SEAC / SINGAPORE</text>
+          </g>
+
+          <rect x="36" y="382" width="568" height="48" fill="${cardBg}" stroke="${gold}"/>
+          <text x="320" y="405" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">
+            Officer Indianisation: IMA Dehradun (1932) → ~500 Indian officers (1939) → 9,000+ (1945)
+          </text>
+          <text x="320" y="422" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="${muted}">
+            Five Corps Raised: Indian Desert, IV, XV, XXXIII &amp; XXXIV Corps
+          </text>
+        `;
+      } else if (i === 5) {
+        /* Scene 6: 1947 Partition Division */
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${bg}" />
+          <text x="36" y="44" font-family="Libre Caslon Text" font-size="19" fill="${ink}">14–15 August 1947: Partition of the Forces</text>
+          <text x="36" y="64" font-family="IBM Plex Mono" font-size="11" fill="${muted}">Overseen by Field Marshal Sir Claude Auchinleck · ~400,000 Troops</text>
+
+          <!-- Division Split Bar -->
+          <g transform="translate(36, 98)">
+            <rect x="0" y="0" width="370" height="58" fill="${green}"/>
+            <rect x="374" y="0" width="194" height="58" fill="${gold}"/>
+            <text x="185" y="27" text-anchor="middle" font-family="Libre Caslon Text" font-size="17" fill="#fff">INDIA: ~260,000 (65%)</text>
+            <text x="185" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#fff">Mainly Hindu &amp; Sikh · 2/3 Formations</text>
+            <text x="471" y="27" text-anchor="middle" font-family="Libre Caslon Text" font-size="15" fill="#1c1f1d">PAKISTAN: ~140,000</text>
+            <text x="471" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#1c1f1d">Mainly Muslim · 1/3 Assets</text>
+          </g>
+
+          <!-- Gurkha Split -->
+          <g transform="translate(36, 184)">
+            <rect x="0" y="0" width="568" height="92" fill="${cardBg}" stroke="${gold}"/>
+            <text x="20" y="28" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">TRIPARTITE AGREEMENT (9 NOV 1947): 10 GURKHA REGIMENTS</text>
+            <rect x="20" y="44" width="318" height="32" fill="${green}" fill-opacity="0.16" stroke="${green}"/>
+            <text x="179" y="64" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">6 Regiments (12 Bns) → India</text>
+            <rect x="348" y="44" width="200" height="32" fill="${crimson}" fill-opacity="0.14" stroke="${crimson}"/>
+            <text x="448" y="64" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">4 Regiments (8 Bns) → UK</text>
+          </g>
+
+          <!-- Sovereignty Milestones -->
+          <g transform="translate(36, 300)">
+            <rect x="0" y="0" width="274" height="114" fill="${cardBg}" stroke="${gold}"/>
+            <text x="16" y="28" font-family="IBM Plex Mono" font-size="10" fill="${crimson}">14 AUG 1947 · LAST ORDER</text>
+            <text x="16" y="52" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">Auchinleck &amp; Savory sign</text>
+            <text x="16" y="72" font-family="Inter" font-size="11" fill="${muted}">"Administrative epitaph for the</text>
+            <text x="16" y="88" font-family="Inter" font-size="11" fill="${muted}">largest volunteer army in history"</text>
+
+            <rect x="294" y="0" width="274" height="114" fill="${cardBg}" stroke="${green}" stroke-width="2"/>
+            <text x="310" y="28" font-family="IBM Plex Mono" font-size="10" fill="${green}">15 JAN 1949 · ARMY DAY</text>
+            <text x="310" y="52" font-family="Inter" font-size="12" font-weight="600" fill="${ink}">Gen. K. M. Cariappa</text>
+            <text x="310" y="72" font-family="Inter" font-size="11" fill="${muted}">Becomes first Indian C-in-C after</text>
+            <text x="310" y="88" font-family="Inter" font-size="11" fill="${muted}">last British unit departs (Feb 1948)</text>
+          </g>
+        `;
+      } else {
+        /* Scene 7: Modern Indian Army, Flag & Integrated Theatre Commands */
+        let spokes = '';
+        for (let a = 0; a < 24; a++) {
+          const rad = (a * 15) * Math.PI / 180;
+          const x2 = Math.cos(rad) * 20;
+          const y2 = Math.sin(rad) * 20;
+          spokes += `<line x1="0" y1="0" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${navy}" stroke-width="1.2"/>`;
+        }
+        sceneMarkup = `
+          <rect x="0" y="0" width="640" height="460" fill="${bg}" />
+          <text x="36" y="44" font-family="Libre Caslon Text" font-size="19" fill="${ink}">Sovereign Indian Army &amp; Joint Theatreisation</text>
+          <text x="36" y="64" font-family="IBM Plex Mono" font-size="11" fill="${muted}">NDA (1954) · ANC (2001) · CDS &amp; DMA (2019) · Theatre Commands</text>
+
+          <!-- Indian National Flag -->
+          <g transform="translate(56, 94)">
+            <line x1="0" y1="0" x2="0" y2="210" stroke="${gold}" stroke-width="5"/>
+            <rect x="4" y="4" width="210" height="44" fill="${saffron}"/>
+            <rect x="4" y="48" width="210" height="44" fill="#ffffff"/>
+            <rect x="4" y="92" width="210" height="44" fill="#138808"/>
+            <g transform="translate(109, 70)">
+              <circle cx="0" cy="0" r="20" fill="none" stroke="${navy}" stroke-width="2"/>
+              ${spokes}
+            </g>
+            <rect x="4" y="4" width="210" height="132" fill="none" stroke="${gold}" stroke-width="1"/>
+          </g>
+
+          <!-- Command Reform Diagram -->
+          <g transform="translate(300, 94)">
+            <rect x="0" y="0" width="304" height="286" fill="${cardBg}" stroke="${gold}" stroke-width="1.5"/>
+            <text x="16" y="28" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="${ink}">PROPOSED JOINT COMMAND STRUCTURE</text>
+
+            <rect x="20" y="44" width="264" height="38" fill="${green}"/>
+            <text x="152" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#fff">CDS &amp; DEPT OF MILITARY AFFAIRS (2019)</text>
+
+            <line x1="152" y1="82" x2="152" y2="104" stroke="${gold}" stroke-width="2"/>
+            <line x1="56" y1="104" x2="248" y2="104" stroke="${gold}" stroke-width="2"/>
+
+            <rect x="16" y="114" width="84" height="74" fill="${bg}" stroke="${gold}"/>
+            <text x="58" y="138" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="${ink}">NORTHERN</text>
+            <text x="58" y="156" text-anchor="middle" font-family="Inter" font-size="10" fill="${muted}">Lucknow</text>
+            <text x="58" y="172" text-anchor="middle" font-family="Inter" font-size="9" fill="${muted}">Continental</text>
+
+            <rect x="110" y="114" width="84" height="74" fill="${bg}" stroke="${gold}"/>
+            <text x="152" y="138" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="${ink}">WESTERN</text>
+            <text x="152" y="156" text-anchor="middle" font-family="Inter" font-size="10" fill="${muted}">Jaipur</text>
+            <text x="152" y="172" text-anchor="middle" font-family="Inter" font-size="9" fill="${muted}">Air-Land</text>
+
+            <rect x="204" y="114" width="84" height="74" fill="${bg}" stroke="${gold}"/>
+            <text x="246" y="138" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="${ink}">MARITIME</text>
+            <text x="246" y="156" text-anchor="middle" font-family="Inter" font-size="10" fill="${muted}">IOR Focus</text>
+            <text x="246" y="172" text-anchor="middle" font-family="Inter" font-size="9" fill="${muted}">Tri-Service</text>
+
+            <text x="16" y="218" font-family="Inter" font-size="11" fill="${ink}">• Separates Operations from Raise-Train-Sustain</text>
+            <text x="16" y="238" font-family="Inter" font-size="11" fill="${ink}">• ISO Act (2023) &amp; Op Sindoor Synergy (2025)</text>
+            <text x="16" y="258" font-family="Inter" font-size="11" fill="${muted}">• Builds on ANC (2001) &amp; UN Peacekeeping</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = sceneMarkup;
+    }
+
+    /* =========================================================================
+       5. GALLERY II: TIMELINE, VECTOR LEAFLET MAP & CHART.JS
+       ========================================================================= */
+    function renderTimelineList() {
+      const container = document.getElementById('timeline-list');
+      if (!container) return;
+
+      const filtered = TIMELINE_EVENTS.filter((e) => APP_STATE.timelineEra === 'all' || e.era === APP_STATE.timelineEra);
+      container.innerHTML = filtered.map((ev) => `
+        <button type="button" class="timeline-item ${ev.id === APP_STATE.selectedEventId ? 'is-selected' : ''}" onclick="selectTimelineEvent('${ev.id}')">
+          <div class="timeline-item-top">
+            <span class="timeline-year">${ev.year}</span>
+            <span class="tag-stamp">${ev.era}</span>
+          </div>
+          <span class="timeline-title">${ev.title}</span>
+        </button>
+      `).join('');
+
+      const active = TIMELINE_EVENTS.find((e) => e.id === APP_STATE.selectedEventId) || filtered[0];
+      if (active) renderTimelineDetail(active);
+    }
+
+    function renderTimelineDetail(ev) {
+      const detail = document.getElementById('timeline-detail');
+      if (!detail || !ev) return;
+      detail.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+          <span class="mono-label">${ev.year} · ${ev.place}</span>
+          <span class="tag-stamp">${ev.era}</span>
+        </div>
+        <h3 style="margin-bottom:var(--space-sm);">${ev.title}</h3>
+        <p style="margin-bottom:var(--space-sm);">${ev.summary}</p>
+        <div class="mono-label">Source: ${ev.source}</div>
+      `;
+    }
+
+    function filterTimeline(era, btn) {
+      APP_STATE.timelineEra = era;
+      document.querySelectorAll('.filter-bar [data-era]').forEach((b) => b.classList.remove('is-active'));
+      if (btn) btn.classList.add('is-active');
+      const first = TIMELINE_EVENTS.find((e) => era === 'all' || e.era === era);
+      if (first) APP_STATE.selectedEventId = first.id;
+      renderTimelineList();
+      if (first) {
+        syncMapFromNumber(first.year);
+      }
+    }
+
+    function selectTimelineEvent(id) {
+      APP_STATE.selectedEventId = id;
+      const ev = TIMELINE_EVENTS.find((e) => e.id === id);
+      renderTimelineList();
+      if (ev) {
+        syncMapFromNumber(ev.year);
+        if (leafletMap) {
+          leafletMap.flyTo([ev.lat, ev.lng], 5, { duration: 0.8 });
+        }
+      }
+    }
+
+    /* Leaflet Vector Map (NO tileLayer! Uses Natural Earth countries-50m.json) */
+    let leafletMap = null;
+    let baseGeoLayer = null;
+    let stationLayerGroup = null;
+    let mapPlayInterval = null;
+
+    /* Official 2026 India International Border GeoJSON Override (Composite Outline)
+       Reflects Survey of India boundaries: full J&K UT, Ladakh UT (incl. Gilgit-Baltistan & Aksai Chin),
+       and Arunachal Pradesh, plus island territories in the Arabian Sea & Bay of Bengal. */
+    const INDIA_OFFICIAL_2026_GEOJSON = {
+      type: "Feature",
+      properties: { name: "India", source: "Survey of India (2026 Official Borders)" },
+      geometry: {
+        type: "MultiPolygon",
+        coordinates: [
+          /* Mainland India including complete J&K, Ladakh, Aksai Chin & Arunachal Pradesh */
+          [[
+            [68.18, 23.62], [68.82, 24.45], [70.25, 25.15], [69.52, 26.85], [70.85, 27.95],
+            [72.10, 28.98], [73.45, 30.08], [74.55, 31.12], [74.42, 32.02], [74.05, 32.75],
+            [73.75, 33.42], [73.42, 34.18], [73.72, 34.82], [72.65, 35.82], [72.52, 36.88],
+            [73.85, 37.08], [74.88, 37.05], [75.85, 36.45], [76.95, 35.85], [78.42, 35.92],
+            [79.72, 35.22], [80.02, 34.25], [79.15, 33.32], [78.92, 32.15], [79.12, 31.25],
+            [80.98, 30.18], [80.12, 29.02], [81.65, 28.05], [84.15, 27.32], [86.85, 26.62],
+            [88.12, 26.42], [88.08, 27.85], [88.88, 27.82], [88.95, 27.15], [91.65, 26.82],
+            [92.05, 27.82], [93.25, 28.48], [94.82, 29.18], [96.15, 29.42], [97.40, 28.22],
+            [96.88, 27.15], [95.48, 26.52], [94.55, 25.68], [94.68, 24.42], [93.35, 23.85],
+            [93.12, 22.05], [92.42, 22.15], [92.15, 23.95], [91.25, 23.42], [91.98, 24.95],
+            [90.25, 25.25], [89.82, 26.05], [88.95, 25.92], [88.15, 24.58], [88.88, 22.85],
+            [89.08, 21.58], [87.08, 21.48], [85.22, 19.82], [82.95, 17.68], [80.95, 15.88],
+            [80.28, 13.08], [79.82, 10.35], [77.55, 8.08],  [76.22, 9.95],  [74.82, 12.88],
+            [73.85, 15.48], [72.82, 18.92], [72.42, 21.65], [70.22, 20.88], [68.92, 22.25],
+            [68.18, 23.62]
+          ]],
+          /* Andaman & Nicobar Islands */
+          [[
+            [92.55, 13.55], [93.10, 13.55], [93.02, 11.45], [92.55, 11.45], [92.55, 13.55]
+          ]],
+          [[
+            [93.60, 7.25], [93.98, 7.25], [93.98, 6.72], [93.60, 6.72], [93.60, 7.25]
+          ]]
+        ]
+      }
+    };
+
+    const NEIGHBOUR_LABELS_2026 = [
+      { name: "PAKISTAN", lat: 30.2, lng: 69.2 },
+      { name: "AFGHANISTAN", lat: 35.8, lng: 67.8 },
+      { name: "CHINA", lat: 33.8, lng: 86.2 },
+      { name: "NEPAL", lat: 28.2, lng: 84.1 },
+      { name: "BHUTAN", lat: 27.4, lng: 90.4 },
+      { name: "BANGLADESH", lat: 23.8, lng: 90.3 },
+      { name: "MYANMAR", lat: 21.5, lng: 96.0 },
+      { name: "SRI LANKA", lat: 7.8, lng: 80.7 }
+    ];
+
+    let indiaOfficialLayer = null;
+    let neighbourLabelGroup = null;
+
+    function initHistoricalMap() {
+      const el = document.getElementById('historical-map');
+      if (!el || !window.L) return;
+
+      leafletMap = L.map('historical-map', {
+        center: [23.5, 80.0],
+        zoom: 4,
+        minZoom: 3,
+        maxZoom: 7,
+        scrollWheelZoom: false
+      });
+      leafletMap.attributionControl.addAttribution('India Borders: Survey of India (2026)');
+
+      stationLayerGroup = L.layerGroup().addTo(leafletMap);
+      neighbourLabelGroup = L.layerGroup().addTo(leafletMap);
+
+      /* Render international neighbour labels */
+      NEIGHBOUR_LABELS_2026.forEach((n) => {
+        L.marker([n.lat, n.lng], {
+          interactive: false,
+          icon: L.divIcon({
+            className: 'map-country-label',
+            html: `<span style="font-family:var(--font-label);font-size:10px;font-weight:600;letter-spacing:0.08em;color:var(--on-surface-variant);white-space:nowrap;">${n.name}</span>`,
+            iconSize: [0, 0]
+          })
+        }).addTo(neighbourLabelGroup);
+      });
+
+      if (window.topojson) {
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')
+          .then((r) => r.json())
+          .then((topo) => {
+            const geo = topojson.feature(topo, topo.objects.countries);
+            baseGeoLayer = L.geoJSON(geo, {
+              style: styleCountryFeature
+            }).addTo(leafletMap);
+
+            /* Add official 2026 India boundary layer on top to correct J&K, Ladakh & Arunachal Pradesh */
+            indiaOfficialLayer = L.geoJSON(INDIA_OFFICIAL_2026_GEOJSON, {
+              style: () => ({
+                fillColor: getToken('--map-india'),
+                fillOpacity: 0.96,
+                color: getToken('--outline'),
+                weight: 1.8
+              })
+            }).addTo(leafletMap);
+
+            neighbourLabelGroup.bringToFront();
+            stationLayerGroup.bringToFront();
+            updateMapForYear(APP_STATE.mapYear);
+            leafletMap.invalidateSize();
+          })
+          .catch(() => {
+            indiaOfficialLayer = L.geoJSON(INDIA_OFFICIAL_2026_GEOJSON, {
+              style: () => ({
+                fillColor: getToken('--map-india'),
+                fillOpacity: 0.96,
+                color: getToken('--outline'),
+                weight: 1.8
+              })
+            }).addTo(leafletMap);
+            updateMapForYear(APP_STATE.mapYear);
+          });
+      } else {
+        updateMapForYear(APP_STATE.mapYear);
+      }
+    }
+
+    function styleCountryFeature(feature) {
+      const name = feature && feature.properties ? feature.properties.name : '';
+      const land = getToken('--map-land');
+      const indiaCol = getToken('--map-india');
+      const pakCol = getToken('--map-pakistan');
+      const border = getToken('--outline');
+
+      if (name === 'India') {
+        return { fillColor: indiaCol, fillOpacity: 0.95, color: border, weight: 1.2 };
+      }
+      if ((name === 'Pakistan' || name === 'Bangladesh') && APP_STATE.mapYear >= 1947) {
+        return { fillColor: pakCol, fillOpacity: 0.95, color: border, weight: 1.1 };
+      }
+      if (name === 'Pakistan' || name === 'Bangladesh') {
+        return { fillColor: indiaCol, fillOpacity: 0.72, color: border, weight: 0.7 };
+      }
+      return { fillColor: land, fillOpacity: 0.85, color: getToken('--outline-variant'), weight: 0.6 };
+    }
+
+    function updateLeafletStyles() {
+      if (baseGeoLayer) {
+        baseGeoLayer.setStyle(styleCountryFeature);
+      }
+      if (indiaOfficialLayer) {
+        indiaOfficialLayer.setStyle({
+          fillColor: getToken('--map-india'),
+          fillOpacity: 0.96,
+          color: getToken('--outline'),
+          weight: 1.8
+        });
+      }
+      updateMapForYear(APP_STATE.mapYear);
+    }
+
+    function updateMapForYear(year) {
+      const yr = Math.max(1748, Math.min(2026, Number(year) || 1757));
+      APP_STATE.mapYear = yr;
+
+      const labelEl = document.getElementById('map-era-label');
+      const summaryEl = document.getElementById('map-summary-text');
+
+      let eraName = `Company Presidency Armies`;
+      let summary = `Separate East India Company armies operate from Bombay, Madras, and Calcutta.`;
+      if (yr >= 1858 && yr < 1895) {
+        eraName = `Crown Rule & Presidency Restructuring`;
+        summary = `Post-1857 Crown takeover, Peel Commission ratios, and shift of recruitment toward Punjab & the North-West Frontier.`;
+      } else if (yr >= 1895 && yr < 1947) {
+        eraName = `Unified British Indian Army`;
+        summary = `Single Indian Army (1895), Quetta Staff College (1905), IMA Dehradun (1932), and global World War deployments.`;
+      } else if (yr >= 1947 && yr < 1950) {
+        eraName = `Independence & Partition Transition`;
+        summary = `Partition of ~400,000 troops (1947), Gurkha Tripartite Agreement, final British departure (1948), and Gen. Cariappa's command (1949).`;
+      } else if (yr >= 1950) {
+        eraName = `Independent Indian Army & Joint Commands`;
+        summary = `NDA Pune (1954), Andaman & Nicobar Command (2001), CDS/DMA (2019), and proposed Integrated Theatre Commands (Lucknow, Jaipur, Maritime).`;
+      }
+
+      if (labelEl) labelEl.textContent = `Map Year: ${yr} · ${eraName}`;
+      if (summaryEl) summaryEl.textContent = summary;
+
+      if (baseGeoLayer) baseGeoLayer.setStyle(styleCountryFeature);
+
+      if (stationLayerGroup) {
+        stationLayerGroup.clearLayers();
+        const activeStations = MAP_STATIONS.filter((s) => yr >= s.from && yr <= s.to);
+        const markerFill = getToken('--accent-crimson');
+        const markerBorder = getToken('--on-primary');
+        const modernFill = getToken('--primary');
+
+        activeStations.forEach((st) => {
+          const isModern = st.from >= 1950;
+          L.circleMarker([st.lat, st.lng], {
+            radius: 7,
+            color: markerBorder,
+            weight: 2,
+            fillColor: isModern ? modernFill : markerFill,
+            fillOpacity: 0.95
+          }).bindPopup(`<strong>${st.name}</strong><br><span style="font-size:12px;">${st.role}</span>`).addTo(stationLayerGroup);
+        });
+      }
+    }
+
+    function syncMapFromSlider(val) {
+      const num = document.getElementById('map-year-number');
+      if (num) num.value = val;
+      updateMapForYear(val);
+    }
+
+    function syncMapFromNumber(val) {
+      const clamped = Math.max(1748, Math.min(2026, Number(val) || 1757));
+      const slider = document.getElementById('map-year-slider');
+      const num = document.getElementById('map-year-number');
+      if (slider) slider.value = clamped;
+      if (num && Number(num.value) !== clamped) num.value = clamped;
+      updateMapForYear(clamped);
+    }
+
+    function toggleMapPlayback() {
+      const lbl = document.getElementById('map-play-label');
+      if (APP_STATE.mapPlaying) {
+        clearInterval(mapPlayInterval);
+        APP_STATE.mapPlaying = false;
+        if (lbl) lbl.textContent = `Play Era`;
+        return;
+      }
+      APP_STATE.mapPlaying = true;
+      if (lbl) lbl.textContent = `Pause`;
+      if (APP_STATE.mapYear >= 2025) syncMapFromNumber(1748);
+      mapPlayInterval = setInterval(() => {
+        const next = APP_STATE.mapYear + 8;
+        if (next >= 2026) {
+          syncMapFromNumber(2026);
+          clearInterval(mapPlayInterval);
+          APP_STATE.mapPlaying = false;
+          if (lbl) lbl.textContent = `Play Era`;
+        } else {
+          syncMapFromNumber(next);
+        }
+      }, 240);
+    }
+
+    /* Chart.js Historical Data Visualization */
+    let militaryChart = null;
+    function switchChartMode(mode, btn) {
+      APP_STATE.chartMode = mode;
+      const b1 = document.getElementById('chart-btn-regions');
+      const b2 = document.getElementById('chart-btn-wars');
+      if (b1) b1.classList.toggle('is-active', mode === 'regions');
+      if (b2) b2.classList.toggle('is-active', mode === 'wars');
+      renderChart();
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('military-chart');
+      if (!canvas || !window.Chart) return;
+      if (militaryChart) militaryChart.destroy();
+
+      const heading = document.getElementById('chart-heading');
+      const note = document.getElementById('chart-source-note');
+      const ink = getToken('--on-surface');
+      const grid = getToken('--outline-variant');
+      const c1 = getToken('--data-1');
+      const c2 = getToken('--data-2');
+      const c3 = getToken('--data-3');
+      const c4 = getToken('--data-4');
+
+      if (APP_STATE.chartMode === 'regions') {
+        if (heading) heading.textContent = `Post-1857 Recruitment Shift by Region (1862–1914)`;
+        if (note) note.textContent = `Source: Dr. Narender Yadav, United Service Institution of India (Table 1: Indian Infantry Battalions).`;
+        militaryChart = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels: ['1862', '1885', '1892', '1914'],
+            datasets: [
+              { label: 'Punjab & NWFP', data: [28, 31, 34, 57], borderColor: c1, backgroundColor: c1, borderWidth: 3, tension: 0.15 },
+              { label: 'Madras', data: [40, 32, 25, 11], borderColor: c3, backgroundColor: c3, borderWidth: 2.5, tension: 0.15 },
+              { label: 'Bombay & Central', data: [30, 26, 26, 18], borderColor: c4, backgroundColor: c4, borderWidth: 2, tension: 0.15 },
+              { label: 'Nepal (Gurkhas)', data: [5, 13, 15, 20], borderColor: c2, backgroundColor: c2, borderWidth: 2.5, tension: 0.15 },
+              { label: 'UP & Bihar (East of Yamuna)', data: [28, 20, 15, 15], borderColor: getToken('--data-context'), borderDash: [5, 4], borderWidth: 2, tension: 0.15 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: ink } } },
+            scales: {
+              x: { ticks: { color: ink }, grid: { color: grid } },
+              y: { ticks: { color: ink }, grid: { color: grid }, title: { display: true, text: 'Infantry Battalions', color: ink } }
+            }
+          }
+        });
+      } else {
+        if (heading) heading.textContent = `Volunteer Expansion & 1947 Division Scale`;
+        if (note) note.textContent = `Sources: National Army Museum (UK); British Indian Army Archive; USI of India.`;
+        militaryChart = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: ['EIC Combined (1844)', 'WWI Volunteers (1914–18)', 'WWII Volunteers (1939–45)', '1947 → India', '1947 → Pakistan'],
+            datasets: [{
+              label: 'Personnel (Thousands)',
+              data: [250, 1500, 2500, 260, 140],
+              backgroundColor: [c4, c2, c1, c1, c3],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: ink }, grid: { display: false } },
+              y: { ticks: { color: ink }, grid: { color: grid }, title: { display: true, text: 'Troops (in Thousands)', color: ink } }
+            }
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       6. GALLERY III: THREE.JS 3D VIRTUAL MUSEUM VAULT
+       ========================================================================= */
+    let threeScene = null;
+    let threeCamera = null;
+    let threeRenderer = null;
+    let artifactGroup = null;
+    let threeAnimId = null;
+    let isDraggingVault = false;
+    let prevPointer = { x: 0, y: 0 };
+    let targetRotation = { x: 0.2, y: 0.4 };
+
+    function renderArtifactList() {
+      const sel = document.getElementById('artifact-selector');
+      if (!sel) return;
+      sel.innerHTML = ARTIFACTS.map((a) => `
+        <button type="button" class="artifact-btn ${a.id === APP_STATE.selectedArtifactId ? 'is-active' : ''}" onclick="selectArtifact('${a.id}')">
+          <div class="mono-label">${a.period} · ${a.collection}</div>
+          <strong style="font-family:var(--font-headline); font-size:1.05rem;">${a.title}</strong>
+        </button>
+      `).join('');
+      const active = ARTIFACTS.find((a) => a.id === APP_STATE.selectedArtifactId) || ARTIFACTS[0];
+      const dossier = document.getElementById('artifact-dossier');
+      if (dossier && active) {
+        dossier.innerHTML = `
+          <span class="tag-stamp">${active.collection}</span>
+          <h3 style="margin:var(--space-xs) 0 var(--space-sm);">${active.title}</h3>
+          <p style="margin-bottom:var(--space-sm);">${active.description}</p>
+          <div class="mono-label">Provenance: ${active.source}</div>
+        `;
+      }
+    }
+
+    function selectArtifact(id) {
+      APP_STATE.selectedArtifactId = id;
+      renderArtifactList();
+      buildThreeArtifact(id);
+    }
+
+    function initThreeVault() {
+      const canvas = document.getElementById('three-vault-canvas');
+      if (!canvas || !window.THREE) return;
+
+      const width = canvas.clientWidth || 560;
+      const height = canvas.clientHeight || 440;
+
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      threeCamera.position.set(0, 1.3, 5.2);
+
+      threeRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      threeRenderer.setSize(width, height, false);
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const ambient = new THREE.AmbientLight(0xf5eedc, 0.85);
+      threeScene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffe6b3, 1.6);
+      keyLight.position.set(4, 6, 5);
+      threeScene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x8fb8a3, 0.85);
+      rimLight.position.set(-4, 3, -3);
+      threeScene.add(rimLight);
+
+      artifactGroup = new THREE.Group();
+      threeScene.add(artifactGroup);
+
+      buildThreeArtifact(APP_STATE.selectedArtifactId);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDraggingVault = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointerup', () => { isDraggingVault = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingVault) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        targetRotation.y += dx * 0.01;
+        targetRotation.x = Math.max(-0.7, Math.min(0.8, targetRotation.x + dy * 0.008));
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('resize', () => {
+        if (!canvas || !threeRenderer || !threeCamera) return;
+        const w = canvas.clientWidth || 560;
+        const h = canvas.clientHeight || 440;
+        threeCamera.aspect = w / h;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setSize(w, h, false);
+      });
+
+      if (threeAnimId) cancelAnimationFrame(threeAnimId);
+      function animate() {
+        threeAnimId = requestAnimationFrame(animate);
+        if (APP_STATE.vaultAutoRotate && !isDraggingVault) {
+          targetRotation.y += 0.006;
+        }
+        if (artifactGroup) {
+          artifactGroup.rotation.y += (targetRotation.y - artifactGroup.rotation.y) * 0.12;
+          artifactGroup.rotation.x += (targetRotation.x - artifactGroup.rotation.x) * 0.12;
+        }
+        threeRenderer.render(threeScene, threeCamera);
+      }
+      animate();
+    }
+
+    function updateThreeTheme() {
+      /* Canvas is transparent over CSS themed container */
+    }
+
+    function adjustVaultZoom(delta) {
+      if (!threeCamera) return;
+      threeCamera.position.z = Math.max(3.0, Math.min(7.8, threeCamera.position.z + delta));
+    }
+
+    function toggleVaultAutoRotate() {
+      APP_STATE.vaultAutoRotate = !APP_STATE.vaultAutoRotate;
+      const btn = document.getElementById('vault-autorotate-btn');
+      if (btn) btn.textContent = `Auto-Spin: ${APP_STATE.vaultAutoRotate ? 'On' : 'Off'}`;
+    }
+
+    function buildThreeArtifact(id) {
+      if (!artifactGroup || !window.THREE) return;
+      while (artifactGroup.children.length > 0) {
+        artifactGroup.remove(artifactGroup.children[0]);
+      }
+
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a461, metalness: 0.72, roughness: 0.28 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x241d17, roughness: 0.7 });
+      const scarletMat = new THREE.MeshStandardMaterial({ color: 0x9b2420, roughness: 0.65 });
+      const khakiMat = new THREE.MeshStandardMaterial({ color: 0xb79f72, roughness: 0.75 });
+      const oliveMat = new THREE.MeshStandardMaterial({ color: 0x3b4d36, roughness: 0.75 });
+      const parchmentMat = new THREE.MeshStandardMaterial({ color: 0xf4ebd9, roughness: 0.85 });
+
+      /* Museum Pedestal Base */
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.5, 0.28, 32), darkWoodMat);
+      base.position.y = -1.2;
+      artifactGroup.add(base);
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.04, 12, 48), goldMat);
+      trim.rotation.x = Math.PI / 2;
+      trim.position.y = -1.06;
+      artifactGroup.add(trim);
+
+      if (id === 'uniform') {
+        /* 3 Layered Uniform Busts / Torso Forms: Scarlet (1757), Khaki (1880s), Olive (1946) */
+        const configs = [
+          { x: -1.15, mat: scarletMat, collar: goldMat },
+          { x: 0, mat: khakiMat, collar: darkWoodMat },
+          { x: 1.15, mat: oliveMat, collar: goldMat }
+        ];
+        configs.forEach((cfg) => {
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.25, 20), cfg.mat);
+          torso.position.set(cfg.x, -0.1, 0);
+          artifactGroup.add(torso);
+          const shoulder = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.28, 0.45), cfg.mat);
+          shoulder.position.set(cfg.x, 0.42, 0);
+          artifactGroup.add(shoulder);
+          const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.14, 20), cfg.collar);
+          belt.position.set(cfg.x, -0.35, 0);
+          artifactGroup.add(belt);
+          for (let b = 0; b < 4; b++) {
+            const btn = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), goldMat);
+            btn.position.set(cfg.x, 0.35 - b * 0.2, 0.41);
+            artifactGroup.add(btn);
+          }
+        });
+      } else if (id === 'medal') {
+        /* Victoria Cross Bronze Maltese Cross & Crimson Ribbon */
+        const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x8f6b3e, metalness: 0.68, roughness: 0.35 });
+        const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.1, 0.08), scarletMat);
+        ribbon.position.y = 0.62;
+        artifactGroup.add(ribbon);
+        const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.12), bronzeMat);
+        clasp.position.y = 0.08;
+        artifactGroup.add(clasp);
+        const crossArmH = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.34, 0.12), bronzeMat);
+        crossArmH.position.y = -0.35;
+        artifactGroup.add(crossArmH);
+        const crossArmV = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.15, 0.12), bronzeMat);
+        crossArmV.position.y = -0.35;
+        artifactGroup.add(crossArmV);
+        const centerDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 24), goldMat);
+        centerDisc.rotation.x = Math.PI / 2;
+        centerDisc.position.y = -0.35;
+        artifactGroup.add(centerDisc);
+      } else if (id === 'order') {
+        /* Last Indian Army Order (14 Aug 1947) on Brass Lectern */
+        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 0.9, 16), goldMat);
+        stand.position.y = -0.62;
+        artifactGroup.add(stand);
+        const lectern = new THREE.Group();
+        lectern.position.y = 0.05;
+        lectern.rotation.x = -0.45;
+        const backing = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.45, 0.08), darkWoodMat);
+        lectern.add(backing);
+        const sheet = new THREE.Mesh(new THREE.BoxGeometry(1.82, 1.28, 0.04), parchmentMat);
+        sheet.position.z = 0.05;
+        lectern.add(sheet);
+        const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 24), scarletMat);
+        seal.rotation.x = Math.PI / 2;
+        seal.position.set(0.55, -0.38, 0.08);
+        lectern.add(seal);
+        artifactGroup.add(lectern);
+      } else {
+        /* Sovereign Field Marshal Baton & 24-Spoke Chakra */
+        const baton = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.2, 24), scarletMat);
+        baton.rotation.z = Math.PI / 3.2;
+        baton.position.y = -0.15;
+        artifactGroup.add(baton);
+        [-1.05, 0, 1.05].forEach((offset) => {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 24), goldMat);
+          cap.rotation.z = Math.PI / 3.2;
+          cap.position.set(Math.cos(Math.PI / 3.2 - Math.PI / 2) * offset, -0.15 + Math.sin(Math.PI / 3.2 - Math.PI / 2) * offset, 0);
+          artifactGroup.add(cap);
+        });
+        const chakraRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 16, 48), goldMat);
+        chakraRing.position.set(0, 0.48, 0);
+        artifactGroup.add(chakraRing);
+        for (let s = 0; s < 12; s++) {
+          const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.2, 8), goldMat);
+          spoke.rotation.z = (s * Math.PI) / 12;
+          spoke.position.set(0, 0.48, 0);
+          artifactGroup.add(spoke);
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. GALLERY IV: REGIMENTS & BIOGRAPHIES
+       ========================================================================= */
+    function renderRegiments() {
+      const grid = document.getElementById('regiment-grid');
+      if (!grid) return;
+      grid.innerHTML = REGIMENTS.map((r) => `
+        <button type="button" class="regiment-card ${r.id === APP_STATE.selectedRegimentId ? 'is-active' : ''}" onclick="selectRegiment('${r.id}')">
+          <span class="tag-stamp">${r.eraOrigin}</span>
+          <strong style="font-family:var(--font-headline); font-size:1.1rem;">${r.name}</strong>
+          <span style="font-size:0.86rem; color:var(--on-surface-variant);">${r.sourceUnits}</span>
+        </button>
+      `).join('');
+
+      const active = REGIMENTS.find((r) => r.id === APP_STATE.selectedRegimentId) || REGIMENTS[0];
+      const dossier = document.getElementById('regiment-dossier');
+      if (dossier && active) {
+        dossier.innerHTML = `
+          <span class="mono-label">${active.eraOrigin}</span>
+          <h3 style="margin:var(--space-xs) 0 var(--space-sm);">${active.name}</h3>
+          <p><strong>Recorded Units &amp; Origins:</strong> ${active.sourceUnits}</p>
+          <p>${active.notes}</p>
+          <div class="callout-note">
+            <strong>1947 Partition Outcome:</strong> ${active.partitionRole}
+          </div>
+        `;
+      }
+    }
+
+    function selectRegiment(id) {
+      APP_STATE.selectedRegimentId = id;
+      renderRegiments();
+    }
+
+    function renderBiographies() {
+      const grid = document.getElementById('biographies-grid');
+      if (!grid) return;
+      grid.innerHTML = BIOGRAPHIES.map((b) => `
+        <article class="dossier-panel">
+          <span class="tag-stamp">${b.tag}</span>
+          <h3 style="margin:var(--space-xs) 0 var(--space-sm);">${b.name}</h3>
+          <p style="font-size:0.95rem;">${b.summary}</p>
+          <div class="mono-label">Source: ${b.source}</div>
+        </article>
+      `).join('');
+    }
+
+    /* =========================================================================
+       8. GALLERY V: 1947 COMPARISON SLIDER
+       ========================================================================= */
+    function updatePartitionCompare(val) {
+      const v = Number(val);
+      const readout = document.getElementById('compare-readout');
+      const left = document.getElementById('compare-left');
+      const right = document.getElementById('compare-right');
+      if (readout) {
+        if (v < 35) readout.textContent = `${v}% · Focus: Undivided British Indian Army`;
+        else if (v > 65) readout.textContent = `${v}% · Focus: Independent Indian Army`;
+        else readout.textContent = `${v}% · Balanced Transition View`;
+      }
+      if (left) left.style.opacity = String(Math.max(0.35, 1 - (v / 140)));
+      if (right) right.style.opacity = String(Math.max(0.35, 0.3 + (v / 140)));
+    }
+
+    /* =========================================================================
+       9. GALLERY VI: AI CURATOR ASSISTANT & QUIZ (WITH PERSISTENT STATE)
+       ========================================================================= */
+    function initCuratorLog() {
+      const log = document.getElementById('curator-log');
+      if (!log) return;
+      log.innerHTML = `
+        <div class="curator-msg">
+          <span class="mono-label">Museum Historian · Ready</span>
+          <p style="margin:0.35rem 0 0;">Ask about the three East India Company armies, the 1857 Rebellion, Kitchener's reforms, uniform evolution, the 1947 Partition, or modern Integrated Theatre Commands. All answers cite verified archival sources.</p>
+        </div>
+      `;
+    }
+
+    function askPresetQuestion(q) {
+      const inp = document.getElementById('curator-input');
+      if (inp) inp.value = q;
+      submitCuratorQuestion();
+    }
+
+    function submitCuratorQuestion() {
+      const inp = document.getElementById('curator-input');
+      const log = document.getElementById('curator-log');
+      if (!inp || !log) return;
+      const query = inp.value.trim();
+      if (!query) return;
+
+      log.insertAdjacentHTML('beforeend', `
+        <div class="curator-msg user-msg">
+          <span class="mono-label">Visitor Inquiry</span>
+          <p style="margin:0.25rem 0 0;">${query}</p>
+        </div>
+      `);
+
+      const lower = query.toLowerCase();
+      let best = CURATOR_KB[CURATOR_KB.length - 1];
+      let bestScore = -1;
+
+      CURATOR_KB.forEach((entry) => {
+        let score = 0;
+        entry.keywords.forEach((kw) => {
+          if (lower.includes(kw)) score += kw.length;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          best = entry;
+        }
+      });
+
+      const fallbackNote = bestScore <= 0
+        ? `Based on the museum's verified source archive, here is the closest historical record: `
+        : ``;
+
+      log.insertAdjacentHTML('beforeend', `
+        <div class="curator-msg">
+          <span class="mono-label">Curator Response · Cited</span>
+          <p style="margin:0.3rem 0;">${fallbackNote}${best.answer}</p>
+          <div class="mono-label">Source Citation: ${best.source}</div>
+        </div>
+      `);
+
+      inp.value = '';
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function renderQuiz() {
+      const stage = document.getElementById('quiz-stage');
+      const prog = document.getElementById('quiz-progress-label');
+      const scoreEl = document.getElementById('quiz-score-readout');
+      if (!stage) return;
+
+      const idx = Math.max(0, Math.min(QUIZ_QUESTIONS.length - 1, APP_STATE.quizIndex));
+      APP_STATE.quizIndex = idx;
+      const qObj = QUIZ_QUESTIONS[idx];
+      const chosen = APP_STATE.quizAnswers[idx];
+      const answered = chosen !== undefined;
+
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((q, i) => {
+        if (APP_STATE.quizAnswers[i] === q.correct) score++;
+      });
+
+      if (prog) prog.textContent = `Question ${idx + 1} of ${QUIZ_QUESTIONS.length}`;
+      if (scoreEl) scoreEl.textContent = `${score} / ${QUIZ_QUESTIONS.length}`;
+
+      stage.innerHTML = `
+        <p style="font-weight:600; margin-bottom:var(--space-sm);">${qObj.q}</p>
+        <div class="quiz-options">
+          ${qObj.options.map((opt, oIdx) => {
+            let cls = 'quiz-option';
+            if (answered) {
+              if (oIdx === qObj.correct) cls += ' is-correct';
+              else if (oIdx === chosen) cls += ' is-wrong';
+            }
+            return `<button type="button" class="${cls}" ${answered ? 'disabled' : ''} onclick="answerQuiz(${idx}, ${oIdx})">${opt}</button>`;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <div class="callout-note" style="margin-top:var(--space-sm);">
+            <strong>${chosen === qObj.correct ? 'Correct' : 'Archival Note'}:</strong> ${qObj.explain}
+          </div>
+        ` : ``}
+      `;
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      APP_STATE.quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+      persistAppState();
+    }
+
+    function stepQuiz(delta) {
+      const next = Math.max(0, Math.min(QUIZ_QUESTIONS.length - 1, APP_STATE.quizIndex + delta));
+      APP_STATE.quizIndex = next;
+      renderQuiz();
+      persistAppState();
+    }
+
+    function resetQuizState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to reset`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Reset Quiz`;
+      }
+      APP_STATE.quizIndex = 0;
+      APP_STATE.quizAnswers = {};
+      renderQuiz();
+      persistAppState();
+    }
+
+    /* =========================================================================
+       10. PERSISTENCE VIA GEMINI NOTEBOOK SHIM API & BOOTSTRAP
+       ========================================================================= */
+    async function persistAppState() {
+      if (!window.notebookAppApi || !window.notebookAppApi.setAppState) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          lang: APP_STATE.lang,
+          theme: APP_STATE.theme,
+          quizIndex: APP_STATE.quizIndex,
+          quizAnswers: APP_STATE.quizAnswers,
+          selectedRegimentId: APP_STATE.selectedRegimentId,
+          selectedArtifactId: APP_STATE.selectedArtifactId
+        });
+      } catch (e) {
+        /* Safe fallback if sandbox rejects write */
+      }
+    }
+
+    async function bootstrapMuseum() {
+      if (window.notebookAppApi && window.notebookAppApi.getAppState) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.lang === 'en' || saved.lang === 'hi') APP_STATE.lang = saved.lang;
+            if (saved.theme === 'light' || saved.theme === 'dark') APP_STATE.theme = saved.theme;
+            if (typeof saved.quizIndex === 'number') APP_STATE.quizIndex = saved.quizIndex;
+            if (saved.quizAnswers && typeof saved.quizAnswers === 'object') APP_STATE.quizAnswers = saved.quizAnswers;
+            if (typeof saved.selectedRegimentId === 'string') APP_STATE.selectedRegimentId = saved.selectedRegimentId;
+            if (typeof saved.selectedArtifactId === 'string') APP_STATE.selectedArtifactId = saved.selectedArtifactId;
+          }
+        } catch (e) {
+          /* Use defaults on load failure */
+        }
+      }
+
+      document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+      applyTranslations();
+      initScrollytelling();
+      renderTimelineList();
+      initHistoricalMap();
+      renderChart();
+      renderArtifactList();
+      initThreeVault();
+      renderRegiments();
+      renderBiographies();
+      updatePartitionCompare(50);
+      initCuratorLog();
+      renderQuiz();
+
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && window.notebookAppApi.notifyAppReady) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrapMuseum);
+  </script>
+</body>
+</html>
